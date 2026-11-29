@@ -122,10 +122,11 @@ void setup() {
   String btName = "NightSignal";                  // unit 1 keeps the plain name used in the guides
   if (UNIT_NUMBER > 1) { btName += "-"; btName += String(UNIT_NUMBER); }
   SerialBT.begin(btName);
-  Wire.begin();                                    // oxygen sensor: GPIO 21 / 22
+  Wire.begin();                                    // oxygen sensor: GPIO 21 / 22, run at 100 kHz because its wires are ~40 cm long
+                                                   // (it only sends ~150 bytes/s, so the slower speed loses nothing)
   Wire1.begin(MPU_SDA, MPU_SCL, 100000);           // motion sensor: SDA 33 / SCL 32, 100 kHz (fine on a long chest wire)
 
-  maxOK = sensor.begin(Wire, I2C_SPEED_FAST);
+  maxOK = sensor.begin(Wire, I2C_SPEED_STANDARD);
   if (maxOK) {
     // SparkFun's recommended SpO2 settings: 100 Hz sampling averaged by 4 = 25 samples/s.
     sensor.setup(60, 4, 2, 100, 411, 4096);
@@ -139,7 +140,7 @@ void setup() {
     digitalWrite(LED_PIN, !digitalRead(LED_PIN));  // fast blink = fault
     delay(250);
     if (millis() - lastStatus > 2000) {
-      maxOK = sensor.begin(Wire, I2C_SPEED_FAST);
+      maxOK = sensor.begin(Wire, I2C_SPEED_STANDARD);
       if (maxOK) sensor.setup(60, 4, 2, 100, 411, 4096);
       sendStatus();
     }

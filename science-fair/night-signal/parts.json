@@ -1,0 +1,33 @@
+{
+  "checked": "Nov 29, 2026",
+  "how_checked": "listing titles, specs and prices from Amazon.ca search results (Amazon itself shows a CAPTCHA to automated checks). Prices change: check at checkout, before tax.",
+  "parts": [
+    {"id": "esp", "name": "AITRIP ESP32 ESP-WROOM-32 board, USB-C, CP2102, 30-pin (1 pc)", "short": "AITRIP ESP32 board (USB-C, CP2102)",
+     "spec": "≈ 52 × 28 mm · header pins pre-soldered (check photos)", "why": "Processor + Bluetooth Classic",
+     "url": "https://www.amazon.ca/AITRIP-ESP-WROOM-32-Development-Microcontroller-Compatible/dp/B0DF2YJSHN", "pack": 1, "kind": "unit", "price": 32.68, "price_date": "Nov 29"},
+    {"id": "max", "name": "HiLetgo MAX30102 breakout (model 3-01-1506, 1 pc)", "short": "HiLetgo MAX30102 sensor",
+     "spec": "14 × 14 mm · header pins loose: solder 4", "why": "SpO₂ + heart rate (finger cuff)",
+     "url": "https://www.amazon.ca/HiLetgo-MAX30102-Breakout-Oximetry-Solution/dp/B07QC67KMQ", "pack": 1, "kind": "unit", "spare": true, "price": 12.99, "price_date": "Nov 29"},
+    {"id": "mpu", "name": "SHILLEHTEK MPU-6050 GY-521, pre-soldered (2-pack)", "short": "SHILLEHTEK GY-521, pre-soldered (2-pack)",
+     "spec": "≈ 21 × 16 mm · 3–5 V · I²C", "why": "Movement check + position (exploratory)",
+     "url": "https://www.amazon.ca/Pre-Soldered-Accelerometer-Raspberry-Compatible-Arduino/dp/B0BMY15TC4", "pack": 2, "kind": "unit", "price": 13.00, "price_date": "Nov 29"},
+    {"id": "wire", "name": "ELEGOO 120 Dupont wires (EL-CP-004): 40 M-F, 40 M-M, 40 F-F", "short": "ELEGOO 120 Dupont wires",
+     "spec": "20 cm each", "why": "Plug-in wiring, no soldering",
+     "url": "https://www.amazon.ca/Elegoo-120pcs-Multicolored-Breadboard-arduino/dp/B01EV70C78", "kind": "wires", "price": 12.99, "price_date": "Nov 29"},
+    {"id": "arm", "name": "GUZACK running armband with zipper pouch, size M (phones up to 6.9″)", "short": "GUZACK armband pouch, size M",
+     "spec": "pouch holds a 6.9″ phone, far bigger than the 52 × 28 mm board", "why": "Holds the ESP32 on the forearm",
+     "url": "https://www.amazon.ca/Running-Zipper-Black-Up-6-9/dp/B09ST4HGYS", "pack": 1, "kind": "unit", "price": 16.99, "price_date": "Nov 29 (grey version)"},
+    {"id": "usb", "name": "Anker USB-A to USB-C cable, 10 ft (3 m), 2-pack, 480 Mbps data", "short": "Anker 3 m USB-A → USB-C data cable (2-pack)",
+     "spec": "3 m · charging + data (480 Mbps), so it also uploads the code", "why": "All-night power + code upload",
+     "url": "https://www.amazon.ca/Anker-2-Pack-Premium-Samsung-Galaxy/dp/B0CLXZ5XK4", "pack": 2, "kind": "unit", "price": 20.79, "price_date": "Nov 29"},
+    {"id": "adp", "name": "Anker USB-C to USB 3.0 female adapter (2-pack)", "short": "Anker USB-C → USB-A adapter (2-pack)",
+     "spec": "USB-C plug → USB-A socket", "why": "Plug the cable into a MacBook",
+     "url": "https://www.amazon.ca/Adapter-Anker-High-Speed-Transfer-Notebook/dp/B08HZ6PS61", "kind": "laptop", "price": 17.99, "price_date": "Oct 16"},
+    {"id": "vel", "name": "VELCRO Brand Wide Straps VEL-30768-AMS, black", "short": "VELCRO 1 in × 30 ft roll",
+     "spec": "1 in (25 mm) × 30 ft · self-gripping · cut ≈ 80 mm", "why": "Finger cuff",
+     "url": "https://www.amazon.ca/VELCRO-Brand-VEL-30768-AMS-Self-Gripping-Organization/dp/B09QH2NVM1", "kind": "velcro", "price": 17.97, "price_date": "Nov 29"},
+    {"id": "ref", "name": "Elite Medica Premium Fingertip Pulse Oximeter EM-PO2 (black)", "short": "Elite Medica reference oximeter",
+     "spec": "listed as Health Canada authorized · 70–100% · 2 AAA included · licence no. not shown: check the box", "why": "Reference for the accuracy test",
+     "url": "https://www.amazon.ca/Elite-Medica-Fingertip-Saturation-Batteries/dp/B0DSGP91PB", "kind": "shared", "price": 31.99, "price_date": "Oct 16"}
+  ]
+}

@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
 <title>Night Signal App</title>
 <meta name="description" content="The Night Signal companion app: night report of blood oxygen and desaturation events, live device connection with self-check, exploratory heart and breathing views, and the project progress log. Not a diagnostic tool.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -473,11 +475,11 @@
   };
   $("bDemo").onclick=function(){ LIVE.source="demo"; LIVE.rows=[]; LIVE.status=null; LIVE.last=0; var i=0, t0=Date.now();
     setConn(true,"Demo device"); $("liveMsg").textContent="Demo device: simulated readings in the same format as the real firmware. Use “Connect device” for real data.";
-    feed("#STATUS,fw=3.0,max30102=OK,mpu6050=OK,battery=82\n");
+    feed("#STATUS,fw=3.2,max30102=OK,mpu6050=OK,battery=82,unit=1\n");
     LIVE.demoTimer=setInterval(function(){ i++; var dip=(i%70>40&&i%70<56)?Math.sin((i%70-40)/16*Math.PI)*6:0;
       var hr=Math.round(60+3*Math.sin(i/4)+(Math.random()-.5)*2-(dip?3:0)), sp=Math.round(97-dip+(Math.random()-.5)*1.2), ok=i>3?1:0;
       feed((Date.now()-t0)+","+hr+","+ok+","+sp+","+ok+","+((Math.random()-.5)*.06).toFixed(2)+","+((Math.random()-.5)*.06).toFixed(2)+","+(1+(Math.random()-.5)*.06).toFixed(2)+",1,82\n");
-      if(i%30===0) feed("#STATUS,fw=3.0,max30102=OK,mpu6050=OK,battery=82\n"); },1000);
+      if(i%30===0) feed("#STATUS,fw=3.2,max30102=OK,mpu6050=OK,battery=82,unit=1\n"); },1000);
     startTimer(); };
   async function stop(){ if(LIVE.demoTimer){ clearInterval(LIVE.demoTimer); LIVE.demoTimer=null; }
     try{ if(LIVE.reader){ await LIVE.reader.cancel(); } }catch(e){} try{ if(LIVE.port){ await LIVE.port.close(); } }catch(e){}

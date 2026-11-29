@@ -49,7 +49,7 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 
 <h1>Night Signal: buy, build, connect</h1>
 <p class="sub">Gabriel Mamane · Science Fair 2027 · Everything in one place: the shopping list, the wiring, the build steps and Bluetooth. Easy version: <b>plug-in wires, no tools except scissors</b>, about 1½ hours.</p>
-<nav><a href="#need">Buy</a><a href="#plan">Build more</a><a href="#wiring">Wiring</a><a href="#s1">1 · Solder 4 pins (helper)</a><a href="#s3">3 · Plug in</a><a href="#s4">4 · Upload</a><a href="#s5">5 · Finger cuff</a><a href="#s7">7 · Bluetooth</a><a href="#night">Every night</a><a href="#fix">Troubleshooting</a></nav>
+<nav><a href="#need">Buy</a><a href="#plan">Build more</a><a href="#fit">Fit check</a><a href="#wiring">Wiring</a><a href="#s1">1 · Solder 4 pins (helper)</a><a href="#s3">3 · Plug in</a><a href="#s4">4 · Upload</a><a href="#s5">5 · Finger cuff</a><a href="#s7">7 · Bluetooth</a><a href="#night">Every night</a><a href="#fix">Troubleshooting</a></nav>
 <p class="hint">Tip: tap a step to tick it off. Your ticks are saved in this browser.</p>
 
 <div class="done"><b>No soldering for you.</b> Everything plugs together with jumper wires, and a USB cable powers it all night. The one exception is 4 pins on the oxygen sensor: a teacher or anyone with a soldering iron can do them in about 5 minutes. Getting help with one build step is normal at a science fair, so thank them in your acknowledgements.</div>
@@ -57,16 +57,18 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 <div class="note"><b>Building is fine now; data collection is not.</b> Briefly checking that readings appear is an equipment check. Do not record, save or use readings from anyone (including yourself) as project data until Ms. Ireland accepts the revised proposal, the ethics committee approves, and consent is signed. Please confirm with Ms. Ireland that the equipment check is acceptable.</div>
 
 <h2 id="need">What to buy <span class="t">Amazon.ca</span></h2>
-<div class="item"><div class="n">1</div><div class="body"><b>AITRIP ESP32 ESP-WROOM-32 board, USB-C, CP2102, 30-pin (1 pc)</b><span>≈ 52 × 28 mm (typical) · check photos for soldered pins</span><em>Processor + Bluetooth Classic</em></div><a class="buy" href="https://www.amazon.ca/AITRIP-ESP-WROOM-32-Development-Microcontroller-Compatible/dp/B0DF2YJSHN" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">2</div><div class="body"><b>HiLetgo MAX30102 breakout (“Heart Rate Click”)</b><span>listing: 14 mm · pins usually loose: solder 4</span><em>SpO₂ + heart rate (finger clip)</em></div><a class="buy" href="https://www.amazon.ca/HiLetgo-MAX30102-Breakout-Oximetry-Solution/dp/B07QC67KMQ" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">3</div><div class="body"><b>SHILLEHTEK MPU-6050 GY-521, pre-soldered (2-pack)</b><span>≈ 21 × 16 mm · 3.3–5 V · check stock</span><em>Movement check + position (exploratory)</em></div><a class="buy" href="https://www.amazon.ca/Pre-Soldered-Accelerometer-Raspberry-Compatible-Arduino/dp/B0BMY15TC4" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">4</div><div class="body"><b>ELEGOO 120 Dupont wires (EL-CP-004): 40 M-F, 40 M-M, 40 F-F</b><span>20 cm each</span><em>Plug-in wiring, no soldering</em></div><a class="buy" href="https://www.amazon.ca/Elegoo-120pcs-Multicolored-Breadboard-arduino/dp/B01EV70C78" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">5</div><div class="body"><b>Running armband phone pouch</b><span>⚠ not verified: check it fits a 52 × 28 mm board + cable</span><em>Holds the ESP32 on the forearm</em></div><a class="buy" href="https://www.amazon.ca/Running-Armband-Samsung-Resistant-Emergency/dp/B08HZ3BPK4" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">6</div><div class="body"><b>Anker Powerline+ USB-C to USB-A cable, 10 ft (A8267)</b><span>3 m · ⚠ unavailable on Amazon.ca: any 3 m USB-A → USB-C data cable</span><em>All-night power + data from a charger</em></div><a class="buy" href="https://www.amazon.ca/Anker-Powerline-Double-Braided-Charging-Samsung/dp/B07G148YMS" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">7</div><div class="body"><b>Anker USB-C to USB 3.0 female adapter (2-pack)</b><span>USB-C plug → USB-A socket</span><em>Plug the cable into a MacBook</em></div><a class="buy" href="https://www.amazon.ca/Adapter-Anker-High-Speed-Transfer-Notebook/dp/B08HZ6PS61" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">8</div><div class="body"><b>VELCRO Brand Wide Straps VEL-30768-AMS, black</b><span>1 in (25 mm) × 30 ft · cut ≈ 80 mm</span><em>Finger loop</em></div><a class="buy" href="https://www.amazon.ca/VELCRO-Brand-VEL-30768-AMS-Self-Gripping-Organization/dp/B09QH2NVM1" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<div class="item"><div class="n">9</div><div class="body"><b>Elite Medica Premium Fingertip Pulse Oximeter EM-PO2 (black)</b><span>listed as Health Canada authorized · 70–100% · 2 AAA · licence no. not shown: check box</span><em>Reference for the accuracy test</em></div><a class="buy" href="https://www.amazon.ca/Elite-Medica-Fingertip-Saturation-Batteries/dp/B0DSGP91PB" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
-<p class="faint" style="margin:6px 0 10px;font-size:13px;color:var(--soft)">Specs rechecked Oct 16, 2026 from the listing titles and maker pages (Amazon.ca itself could not be opened). ⚠ = check before ordering. Prices and stock change.</p>
+<!-- parts:start (generated by update_parts.py from parts.json) -->
+<div class="item"><div class="n">1</div><div class="body"><b>AITRIP ESP32 ESP-WROOM-32 board, USB-C, CP2102, 30-pin (1 pc)</b><span>≈ 52 × 28 mm · header pins pre-soldered (check photos) · ≈ $32.68</span><em>Processor + Bluetooth Classic</em></div><a class="buy" href="https://www.amazon.ca/AITRIP-ESP-WROOM-32-Development-Microcontroller-Compatible/dp/B0DF2YJSHN" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">2</div><div class="body"><b>HiLetgo MAX30102 breakout (model 3-01-1506, 1 pc)</b><span>14 × 14 mm · header pins loose: solder 4 · ≈ $12.99</span><em>SpO₂ + heart rate (finger cuff)</em></div><a class="buy" href="https://www.amazon.ca/HiLetgo-MAX30102-Breakout-Oximetry-Solution/dp/B07QC67KMQ" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">3</div><div class="body"><b>SHILLEHTEK MPU-6050 GY-521, pre-soldered (2-pack)</b><span>≈ 21 × 16 mm · 3–5 V · I²C · ≈ $13.00</span><em>Movement check + position (exploratory)</em></div><a class="buy" href="https://www.amazon.ca/Pre-Soldered-Accelerometer-Raspberry-Compatible-Arduino/dp/B0BMY15TC4" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">4</div><div class="body"><b>ELEGOO 120 Dupont wires (EL-CP-004): 40 M-F, 40 M-M, 40 F-F</b><span>20 cm each · ≈ $12.99</span><em>Plug-in wiring, no soldering</em></div><a class="buy" href="https://www.amazon.ca/Elegoo-120pcs-Multicolored-Breadboard-arduino/dp/B01EV70C78" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">5</div><div class="body"><b>GUZACK running armband with zipper pouch, size M (phones up to 6.9″)</b><span>pouch holds a 6.9″ phone, far bigger than the 52 × 28 mm board · ≈ $16.99</span><em>Holds the ESP32 on the forearm</em></div><a class="buy" href="https://www.amazon.ca/Running-Zipper-Black-Up-6-9/dp/B09ST4HGYS" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">6</div><div class="body"><b>Anker USB-A to USB-C cable, 10 ft (3 m), 2-pack, 480 Mbps data</b><span>3 m · charging + data (480 Mbps), so it also uploads the code · ≈ $20.79</span><em>All-night power + code upload</em></div><a class="buy" href="https://www.amazon.ca/Anker-2-Pack-Premium-Samsung-Galaxy/dp/B0CLXZ5XK4" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">7</div><div class="body"><b>Anker USB-C to USB 3.0 female adapter (2-pack)</b><span>USB-C plug → USB-A socket · ≈ $17.99</span><em>Plug the cable into a MacBook</em></div><a class="buy" href="https://www.amazon.ca/Adapter-Anker-High-Speed-Transfer-Notebook/dp/B08HZ6PS61" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">8</div><div class="body"><b>VELCRO Brand Wide Straps VEL-30768-AMS, black</b><span>1 in (25 mm) × 30 ft · self-gripping · cut ≈ 80 mm · ≈ $17.97</span><em>Finger cuff</em></div><a class="buy" href="https://www.amazon.ca/VELCRO-Brand-VEL-30768-AMS-Self-Gripping-Organization/dp/B09QH2NVM1" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<div class="item"><div class="n">9</div><div class="body"><b>Elite Medica Premium Fingertip Pulse Oximeter EM-PO2 (black)</b><span>listed as Health Canada authorized · 70–100% · 2 AAA included · licence no. not shown: check the box · ≈ $31.99</span><em>Reference for the accuracy test</em></div><a class="buy" href="https://www.amazon.ca/Elite-Medica-Fingertip-Saturation-Batteries/dp/B0DSGP91PB" target="_blank" rel="noopener">Open on Amazon.ca →</a></div>
+<p class="faint" style="margin:6px 0 10px;font-size:13px;color:var(--soft)">Checked Nov 29, 2026: listing titles, specs and prices from Amazon.ca search results (Amazon itself shows a CAPTCHA to automated checks). Prices change: check at checkout, before tax. Shared (buy once): Anker USB-C → USB-A adapter (2-pack), VELCRO 1 in × 30 ft roll, Elite Medica reference oximeter. One wearable: about $177.39 before tax.</p>
+<!-- parts:end -->
 <div class="card"><ul style="margin:0;padding-left:20px">
 <li><b>Order 1–6 first:</b> that's everything you need to get readings. Prices change, so check each listing.</li>
 <li><b>From home:</b> a USB phone charger (the wall plug), scissors, black electrical tape.</li>
@@ -75,7 +77,7 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 
 <h2 id="plan">Building more than one? <span class="t">shopping list + build time</span></h2>
 <div class="card" id="planner">
-<p style="margin:0 0 10px">Type how many wearables you want. The list works out how many <b>packs</b> to buy (some items come in packs of 2 or 120), which items are <b>shared</b> (you only ever need one), and roughly how long the build takes. Type in the prices you see on Amazon.ca to get a total; they are saved on this device only.</p>
+<p style="margin:0 0 10px">Type how many wearables you want. The list works out how many <b>packs</b> to buy (some items come in packs of 2 or 120), which items are <b>shared</b> (you only ever need one), and roughly how long the build takes. Prices are filled in from the last check; type the price you actually see on Amazon.ca to update the total (saved on this device only).</p>
 <div class="pl-controls">
 <label>Wearables <input id="plN" type="number" min="1" max="50" value="1"></label>
 <label>Laptops used to set them up <input id="plL" type="number" min="1" max="10" value="1"></label>
@@ -117,17 +119,20 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 (function(){
   // pack = how many come in one purchase; per = how many one wearable uses; shared = one for the whole project
   var A="https://www.amazon.ca/";
+  // planner-items:start (generated by update_parts.py from parts.json)
   var ITEMS=[
-    {id:"esp",  name:"AITRIP ESP32 board (USB-C, CP2102)", url:A+"AITRIP-ESP-WROOM-32-Development-Microcontroller-Compatible/dp/B0DF2YJSHN", pack:1, per:1, note:"1 per pack"},
-    {id:"max",  name:"HiLetgo MAX30102 sensor", url:A+"HiLetgo-MAX30102-Breakout-Oximetry-Solution/dp/B07QC67KMQ", pack:1, per:1, spare:true, note:"check the pack size on the listing"},
-    {id:"mpu",  name:"SHILLEHTEK GY-521, pre-soldered", url:A+"Pre-Soldered-Accelerometer-Raspberry-Compatible-Arduino/dp/B0BMY15TC4", pack:2, per:1, note:"2 per pack · check stock"},
-    {id:"wire", name:"ELEGOO 120 Dupont wires", url:A+"Elegoo-120pcs-Multicolored-Breadboard-arduino/dp/B01EV70C78", wires:true, note:"40 M-F + 40 M-M + 40 F-F per kit"},
-    {id:"arm",  name:"Running armband pouch", url:A+"Running-Armband-Samsung-Resistant-Emergency/dp/B08HZ3BPK4", pack:1, per:1, note:"⚠ check it fits the board + cable"},
-    {id:"usb",  name:"3 m USB-A → USB-C data cable", url:A+"Anker-Powerline-Double-Braided-Charging-Samsung/dp/B07G148YMS", pack:1, per:1, note:"⚠ the Anker one is unavailable: any 3 m data cable"},
-    {id:"adp",  name:"Anker USB-C → USB-A adapter (2-pack)", url:A+"Adapter-Anker-High-Speed-Transfer-Notebook/dp/B08HZ6PS61", perLaptop:true, note:"one per laptop, not per wearable"},
-    {id:"vel",  name:"VELCRO 1 in × 30 ft roll", url:A+"VELCRO-Brand-VEL-30768-AMS-Self-Gripping-Organization/dp/B09QH2NVM1", velcro:true, note:"80 mm per finger cuff · one roll ≈ 100 cuffs"},
-    {id:"ref",  name:"Elite Medica reference oximeter", url:A+"Elite-Medica-Fingertip-Saturation-Batteries/dp/B0DSGP91PB", shared:true, note:"one for the whole project"}
+    {id:"esp", name:"AITRIP ESP32 board (USB-C, CP2102)", url:"https://www.amazon.ca/AITRIP-ESP-WROOM-32-Development-Microcontroller-Compatible/dp/B0DF2YJSHN", pack:1, per:1, note:"1 per pack", seen:32.68},
+    {id:"max", name:"HiLetgo MAX30102 sensor", url:"https://www.amazon.ca/HiLetgo-MAX30102-Breakout-Oximetry-Solution/dp/B07QC67KMQ", pack:1, per:1, spare:true, note:"1 per pack", seen:12.99},
+    {id:"mpu", name:"SHILLEHTEK GY-521, pre-soldered (2-pack)", url:"https://www.amazon.ca/Pre-Soldered-Accelerometer-Raspberry-Compatible-Arduino/dp/B0BMY15TC4", pack:2, per:1, note:"2 per pack", seen:13.0},
+    {id:"wire", name:"ELEGOO 120 Dupont wires", url:"https://www.amazon.ca/Elegoo-120pcs-Multicolored-Breadboard-arduino/dp/B01EV70C78", wires:true, note:"40 M-F + 40 M-M + 40 F-F per kit", seen:12.99},
+    {id:"arm", name:"GUZACK armband pouch, size M", url:"https://www.amazon.ca/Running-Zipper-Black-Up-6-9/dp/B09ST4HGYS", pack:1, per:1, note:"1 per pack", seen:16.99},
+    {id:"usb", name:"Anker 3 m USB-A → USB-C data cable (2-pack)", url:"https://www.amazon.ca/Anker-2-Pack-Premium-Samsung-Galaxy/dp/B0CLXZ5XK4", pack:2, per:1, note:"2 per pack", seen:20.79},
+    {id:"adp", name:"Anker USB-C → USB-A adapter (2-pack)", url:"https://www.amazon.ca/Adapter-Anker-High-Speed-Transfer-Notebook/dp/B08HZ6PS61", perLaptop:true, note:"one per laptop, not per wearable", seen:17.99},
+    {id:"vel", name:"VELCRO 1 in × 30 ft roll", url:"https://www.amazon.ca/VELCRO-Brand-VEL-30768-AMS-Self-Gripping-Organization/dp/B09QH2NVM1", velcro:true, note:"80 mm per finger cuff · one roll ≈ 100 cuffs", seen:17.97},
+    {id:"ref", name:"Elite Medica reference oximeter", url:"https://www.amazon.ca/Elite-Medica-Fingertip-Saturation-Batteries/dp/B0DSGP91PB", shared:true, note:"one for the whole project", seen:31.99}
   ];
+  var CHECKED="Nov 29, 2026";
+  // planner-items:end
   var KEY="nightsignal-planner-v1", saved={};
   try{ saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ saved={}; }
   function store(){ try{ localStorage.setItem(KEY, JSON.stringify(saved)); }catch(e){} }
@@ -145,7 +150,7 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
       else if(it.perLaptop){ per="shared"; buy=Math.ceil(L/2); unit=buy===1?"pack":"packs"; }
       else if(it.shared){ per="shared"; buy=1; unit=""; }
       else { var need=n*it.per+(it.spare&&spare?1:0); per=it.per+""; buy=Math.ceil(need/it.pack); unit=it.pack>1?(buy===1?"pack":"packs"):""; }
-      var price=parseFloat(saved["p_"+it.id]); var cost=isNaN(price)?null:price*buy;
+      var price=("p_"+it.id) in saved ? parseFloat(saved["p_"+it.id]) : it.seen; var cost=isNaN(price)?null:price*buy;
       if(cost!==null){ total+=cost; priced++; }
       return '<tr><td><a href="'+it.url+'" target="_blank" rel="noopener">'+it.name+'</a>'+((it.shared||it.perLaptop||it.velcro)?'<span class="pl-shared">shared</span>':'')+'<small>'+it.note+'</small></td>'+
         '<td>'+per+'</td><td class="num"><b>'+buy+'</b> '+unit+'</td>'+
@@ -153,7 +158,7 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
         '<td class="num">'+(cost===null?"–":"$"+cost.toFixed(2))+'</td></tr>';
     });
     $("plBody").innerHTML=rows.join("");
-    $("plTotal").innerHTML="<b>"+(priced? "$"+total.toFixed(2)+(priced<ITEMS.length?" <small>("+priced+" of "+ITEMS.length+" items priced)</small>":"") : "–")+"</b>";
+    $("plTotal").innerHTML="<b>"+(priced? "≈ $"+total.toFixed(2)+(priced<ITEMS.length?" <small>("+priced+" of "+ITEMS.length+" items priced)</small>":"") : "–")+"</b><small style=\"display:block;font-weight:400;color:var(--soft)\">prices seen "+CHECKED+"; type the real ones</small>";
     $("plFromHome").innerHTML="<b>From home:</b> "+n+" USB phone charger"+(n>1?"s (only if they record on the same night; otherwise share one)":"")+", 1 roll of black electrical tape, scissors.";
     var first=85, extra=chest?37:32, helper=5*(n+(spare?1:0));
     $("plTime").textContent="≈ "+hm(first+extra*(n-1));
@@ -168,6 +173,43 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 })();
 </script>
 
+<h2 id="fit">Fit check <span class="t">how every piece connects</span></h2>
+<div class="card"><p style="margin:0 0 8px">Every connection and fit for the parts above. The firmware was compile-checked for this board.</p>
+<h3 style="margin:10px 0 6px">When the parts arrive</h3><ol class="steps" data-k="arrive">
+<li><b>ESP32 board:</b> Pins soldered along both long edges · a USB-C port · the metal can says ESP32-WROOM-32 (not S3, C3 or C6).</li>
+<li><b>MAX30102 sensor:</b> A small board with a black sensor window, plus a loose strip of header pins (these get soldered in Step 1).</li>
+<li><b>GY-521 (2-pack):</b> Two boards, pins already soldered.</li>
+<li><b>Wire kit:</b> Three bundles: male–female, male–male, female–female.</li>
+<li><b>3 m cable:</b> Plug it into a phone and a charger: the phone should charge.</li>
+<li><b>Reference oximeter:</b> Put in the 2 AAA batteries and check it reads your finger. Write down the Health Canada licence number from the box.</li>
+</ol>
+<h3 style="margin:14px 0 6px">Connections</h3><div class="tw"><table><tr><th>Connection</th><th>Plug → socket</th><th>Power / signal</th><th>Check</th></tr>
+<tr><td><b>ESP32 pins → jumper wires</b></td><td>male pin → female plug, both 2.54 mm spacing</td><td>—</td><td>✅</td></tr>
+<tr><td><b>MAX30102 → jumper wires</b></td><td>pins you solder (2.54 mm, in the bag) → female plug</td><td>VIN on 3V3 (3.3 V); data at 3.3 V</td><td>✅ ⚠ if not detected, see the 1.8 V fix in Troubleshooting</td></tr>
+<tr><td><b>Finger-wire joint</b></td><td>male end of a M-F wire → female end of a F-F wire</td><td>—</td><td>✅ tape each joint</td></tr>
+<tr><td><b>GY-521 → jumper wires</b></td><td>pre-soldered male pins → female plug</td><td>VCC on VIN (≈ 5 V from USB; the board takes 3–5 V and has its own 3.3 V regulator); address 0x68 with AD0 left empty</td><td>✅</td></tr>
+<tr><td><b>ESP32 → cable</b></td><td>USB-C socket → USB-C plug</td><td>5 V in; the wearable draws well under 0.5 A</td><td>✅</td></tr>
+<tr><td><b>Cable → bedside charger</b></td><td>USB-A plug → USB-A socket</td><td>any phone charger of 1 A or more</td><td>✅</td></tr>
+<tr><td><b>Cable → MacBook</b></td><td>USB-A plug → adapter → USB-C port</td><td>data at 480 Mbps (uploads the code)</td><td>✅ a laptop with USB-A ports needs no adapter</td></tr>
+<tr><td><b>ESP32 USB chip → computer</b></td><td>CP2102 serial chip</td><td>install the CP210x driver if no port appears</td><td>✅</td></tr>
+<tr><td><b>Firmware → board</b></td><td>ESP32 Dev Module (ESP32-WROOM-32)</td><td>Arduino-ESP32 3.3.x + SparkFun MAX3010x 1.1.2</td><td>✅ compiled Nov 29, 2026</td></tr>
+<tr><td><b>Bluetooth → Mac/PC</b></td><td>Bluetooth Classic serial (the WROOM-32 has it)</td><td>if no Bluetooth port appears, record over the USB cable instead</td><td>✅</td></tr>
+</table></div>
+<h3 style="margin:14px 0 6px">Physical fit</h3><div class="tw"><table><tr><th>What</th><th>Size</th><th>Fits?</th></tr>
+<tr><td><b>Sensor on the cuff</b></td><td>14 mm board on 25 mm-wide VELCRO</td><td>≈ 5 mm spare on each side ✅</td></tr>
+<tr><td><b>Cuff around the finger</b></td><td>80 mm strip; most index fingers are about 55–70 mm around</td><td>10–25 mm overlap to grip ✅ (cut longer if needed)</td></tr>
+<tr><td><b>Finger wires</b></td><td>≈ 40 cm (two 20 cm wires joined)</td><td>forearm to fingertip is about 25–35 cm, leaving slack to bend the wrist ✅</td></tr>
+<tr><td><b>Chest wires (position nights)</b></td><td>≈ 60 cm (three wires joined)</td><td>pouch to breastbone ✅</td></tr>
+<tr><td><b>Pouch</b></td><td>52 × 28 mm board + 21 × 16 mm GY-521 + wires</td><td>made for a 6.9″ phone, so lots of room; wires leave through the zip ✅</td></tr>
+<tr><td><b>Power cable</b></td><td>3 m</td><td>armband to a charger beside the bed ✅</td></tr>
+</table></div>
+<h3 style="margin:14px 0 6px">Don't substitute</h3><ul style="margin:0;padding-left:20px">
+<li><b>ESP32-S3, -C3 or -C6 boards:</b> they have no Bluetooth Classic, so the code won't work. Buy a board that says <b>ESP32-WROOM-32</b> / <i>ESP32 Dev Module</i>.</li>
+<li><b>A MAX30100</b> instead of a MAX30102: it's a different chip and the library won't read it.</li>
+<li><b>Charge-only USB cables:</b> they power the board but can't upload code.</li>
+<li><b>Arduino-ESP32 version 4.x:</b> it drops Bluetooth Serial. Stay on 3.3.x (Step 2).</li>
+<li><b>A 38-pin ESP32:</b> it works, but the pins are in different places, so match the printed names, never positions.</li>
+</ul></div>
 <h2 id="wiring">The wiring at a glance</h2>
 <div class="card">
 <div class="legend"><span><i class="sw" style="background:var(--w3v3)"></i>3V3</span><span><i class="sw" style="background:var(--w5v)"></i>VIN (5 V)</span><span><i class="sw" style="background:var(--wgnd)"></i>GND</span><span><i class="sw" style="background:var(--wsda)"></i>SDA</span><span><i class="sw" style="background:var(--wscl)"></i>SCL</span></div>
@@ -244,7 +286,7 @@ label.cb input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal)}
 <h2 id="s2">Step 2 · Install the software <span class="t">15 min · one time</span></h2>
 <div class="card"><ol class="steps" data-k="s2">
 <li>Install the <b>Arduino IDE</b> from arduino.cc/en/software.</li>
-<li>Go to <i>Arduino IDE ▸ Settings ▸ Additional boards manager URLs</i> and paste <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>. Then open <i>Tools ▸ Board ▸ Boards Manager</i> and install <b>esp32 by Espressif Systems</b>.</li>
+<li>Go to <i>Arduino IDE ▸ Settings ▸ Additional boards manager URLs</i> and paste <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>. Then open <i>Tools ▸ Board ▸ Boards Manager</i> and install <b>esp32 by Espressif Systems</b>, choosing <b>version 3.3.x</b> from the version menu (not 4.x: version 4 drops the Bluetooth Serial feature this code uses). The code was compile-checked with 3.3 on Nov 29, 2026.</li>
 <li>Open <i>Sketch ▸ Include Library ▸ Manage Libraries</i> and install <b>SparkFun MAX3010x Pulse and Proximity Sensor Library</b>.</li>
 </ol></div>
 

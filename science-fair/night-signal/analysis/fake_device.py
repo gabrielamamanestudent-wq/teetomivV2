@@ -44,7 +44,7 @@ def main():
         os.write(master, (line + "\r\n").encode())
 
     mpu = "FAIL" if args.broken_mpu else "OK"
-    send(f"#STATUS,fw=3.0,max30102=OK,mpu6050={mpu},battery={args.battery}")
+    send(f"#STATUS,fw=3.2,max30102=OK,mpu6050={mpu},battery={args.battery},unit=1")
     send("millis,heartRate,hrValid,spo2,spo2Valid,ax,ay,az,finger,battery")
     t0, i = time.time(), 0
     try:
@@ -61,7 +61,7 @@ def main():
             ms = int((time.time() - t0) * 1000)
             send(f"{ms},{hr},{ok},{spo2},{ok},{ax:.2f},{ay:.2f},{az:.2f},{finger},{args.battery}")
             if i % 30 == 0:
-                send(f"#STATUS,fw=3.0,max30102=OK,mpu6050={mpu},battery={args.battery}")
+                send(f"#STATUS,fw=3.2,max30102=OK,mpu6050={mpu},battery={args.battery},unit=1")
             time.sleep(1 / args.rate)
     except KeyboardInterrupt:
         pass
