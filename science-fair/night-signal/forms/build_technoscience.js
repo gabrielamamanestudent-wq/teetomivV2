@@ -72,7 +72,7 @@ const RISK_FR = "Risque faible, pas plus grand que celui de la vie quotidienne. 
 // ---------------- document ----------------
 const kids = [];
 kids.push(P([run("Technoscience ethics approval: answers to copy and paste", { bold: true, size: 38, color: NAVY })], { spacing: { after: 40 } }));
-kids.push(P([run(`Gabriel Mamane · Night Signal · prepared October 16, 2026 for approbation.technoscience.ca/pre-questionnaire`, { color: GRAY, size: 19 })],
+kids.push(P([run(`Gabriel Mamane · Night Signal · prepared October 16, 2026 (updated November 29, 2026) for approbation.technoscience.ca/pre-questionnaire`, { color: GRAY, size: 19 })],
   { spacing: { after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: NAVY, space: 6 } } }));
 
 kids.push(box([
@@ -80,6 +80,7 @@ kids.push(box([
   bullet("The platform needs your own account, so these answers are for you to copy in. Nothing has been filled in, submitted or signed for you."),
   bullet("The real questions could not be opened from here. The fields below are the ones Technoscience's published rules and similar ethics forms ask for. Match each box on the site to the closest answer, and adjust the wording if the site asks something slightly different."),
   bullet("Technoscience's rules say a project involving people, including the exhibitor himself, may not start until the ethics certificate is issued. Do not record any test before then."),
+  bullet("Dates found online (Nov 29, 2026; confirm on the official site): the Montréal regional final (Technoscience Pôles urbains) is listed for March 18–20, 2027, with registration closing February 18, 2027. The ethics-certificate deadline was not yet published. Ms. Ireland asked for the form now, so submit it as soon as the yellow items are filled in."),
   bullet([run("Yellow", { bold: true, shading: { type: ShadingType.CLEAR, fill: "FFE97A", color: "auto" } }), run(" = information only you can give. Do not guess it.")]),
 ], WARN));
 sp();
