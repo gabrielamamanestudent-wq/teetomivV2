@@ -2,7 +2,7 @@
 
 **Prepared for:** Ms. Ireland (supervising teacher)
 **Student:** Gabriel Mamane
-**Date:** October 9, 2026 (updated October 15, 2026)
+**Date:** October 9, 2026 (updated November 29, 2026)
 **Status:** On October 9, Ms. Ireland agreed to the revised scope and asked for a revised proposal. **The project is accepted only after she reviews that revised proposal.** No ethics approval, consent or signature has been obtained, and no real data has been collected.
 
 ---
@@ -79,24 +79,40 @@ A desaturation event is SpO₂ at least 3 percentage points below a 120-second t
 - Overnight events cannot be verified.
 - The sensor's internal averaging can smooth very short dips.
 
-## 5. Completed vs. planned work
+## 5. Then vs. now (September 10 → November 29, 2026)
+
+| | First version (Sept – early Oct) | Now (Nov 29) |
+|---|---|---|
+| Research question | Can a low-cost wearable catch sleep apnea and estimate an apnea–hypopnea index (AHI)? | How closely do its SpO₂ and heart-rate readings agree with a Health Canada-authorized oximeter, and can it reliably flag desaturation events? |
+| What is counted | "Apnea events", an AHI score and a Normal / Mild / Moderate / Severe band | Flagged desaturation events per hour of **valid** recording; explicitly not an AHI and not a diagnosis |
+| Results shown | Simulated numbers presented as findings (± 0.56 %, r = 0.88, "AHI 2.7, Normal", "Supported. So far.") | All simulated output labelled demonstration data; real results "pending"; conclusion "No conclusion yet." |
+| Signal quality | Sensor-valid flag and 70–100 % range only; rate divided by total time, gaps included | Adds finger-contact and movement checks; rate divided by valid time only; events never span gaps; % valid reported |
+| Breath-holds | Used to validate apnea detection | Optional, only if approved; check only whether induced dips are flagged |
+| Spin-offs | Heart "irregular rhythm" and asthma detection | Exploratory, demonstration data only; no arrhythmia or asthma claims |
+| Approvals | Human-subject form ticked; ethics package drafted | Scope agreed with Ms. Ireland (Oct 9); ethics package and Technoscience answers revised; no testing before approval and consent |
+| Hardware | Parts list taken from listings, not checked | Parts rechecked (Nov 29), unavailable cable and unverified armband replaced, firmware compile-checked, every connection and fit checked, scaling plan for more units |
+| Presentation | "Sleep apnea screening you can wear"; static images | Accuracy-focused deck with a "How the project changed" slide, animated 3D model and app, cue cards and Q&A prep |
+
+**Why it changed:** Ms. Ireland asked how an oxygen drop would be distinguished from an actual apnea. With oxygen and heart rate alone it cannot be, so the project now measures what the device can actually measure.
+
+## 6. Completed vs. planned work
 
 | Completed | Planned / pending |
 |---|---|
-| Design, parts list, build guide | Ms. Ireland's review and acceptance of the revised proposal |
-| Firmware written (not yet run on real hardware) | Ethics approval and signed consent |
+| Design, build guide, parts list rechecked (Nov 29) with a connection-and-fit check | Ms. Ireland's review and acceptance of the revised proposal |
+| Firmware written and compile-checked for the ESP32 board (Nov 29; not yet run on real hardware) | Ethics approval and signed consent |
 | Analysis software and simulator, tested **only on simulated data** | Building and checking the prototype |
 | Companion app and 3D model (show demonstration data only) | Accuracy sessions against the reference |
 | Original proposal submitted (Sep 25); revised scope agreed with Ms. Ireland (Oct 9) | Optional overnight recordings and breath-hold test, if approved |
-| Revised proposal form, ethics package and presentation drafted (this review) | Real results, analysis and conclusion (before January 11) |
+| Revised proposal form, ethics package, Technoscience answer sheet, presentation and cue cards drafted | Real results, analysis and conclusion (before January 11) |
 
 All numbers that currently appear in the app, charts and slides come from simulated **demonstration data** and only show that the analysis code works. The simulated "reference" readings were generated from the same invented data, so they cannot say anything about the real device's accuracy.
 
-## 6. Items requiring the student's information or Ms. Ireland's approval
+## 7. Items requiring the student's information or Ms. Ireland's approval
 
 - [x] Ms. Ireland's agreement to the revised scope (October 9: "Yes, please revise the proposal and send it back to me").
 - [x] Supervising teacher's details added to the ethics package: Ms. Jessica Ireland, Science Department, Les écoles Azrieli Herzliah, Campus Sylvan Adams (from her email signature).
-- [ ] **Send the revised proposal to Ms. Ireland** (a draft cover email is in section 7). She accepts the project only after reviewing it.
+- [ ] **Send the revised proposal to Ms. Ireland** (a draft cover email is in section 8). She accepts the project only after reviewing it.
 - [ ] **Grade level** (left blank on the form, title slide and ethics package).
 - [ ] Ms. Ireland's email address for the ethics package (one yellow field).
 - [ ] **Technoscience pre-questionnaire and ethics form**: create an account at https://approbation.technoscience.ca/pre-questionnaire, answer the pre-questionnaire, then complete the form that follows. Ms. Ireland asked for this now because of time constraints. Check the drafted answers against the real platform.
@@ -109,7 +125,7 @@ All numbers that currently appear in the app, charts and slides come from simula
 - [ ] Enabling GitHub Pages so the QR codes in the slides open the app and 3D model.
 - [ ] Submission of the form and ethics package: **left for the student.**
 
-## 7. Draft cover email for the revised proposal (not sent)
+## 8. Draft cover email for the revised proposal (not sent)
 
 > **Subject:** Revised science fair proposal – Night Signal
 >

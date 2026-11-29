@@ -1,6 +1,6 @@
 # Night Signal — speaker script
 
-Target: 8 min 40 s spoken (limit 7–10 min) + 3 min questions.
+Target: 9 min 10 s spoken (limit 7–10 min) + 3 min questions.
 
 | # | Slide | Time | Running |
 |---|---|---|---|
@@ -17,7 +17,8 @@ Target: 8 min 40 s spoken (limit 7–10 min) + 3 min questions.
 | 11 | Analysis: interpretation | 45 s | 6:55 |
 | 12 | Sources of error | 40 s | 7:35 |
 | 13 | Status | 35 s | 8:10 |
-| 14 | Conclusion | 30 s | 8:40 |
+| 14 | How the project changed | 30 s | 8:40 |
+| 15 | Conclusion | 30 s | 9:10 |
 
 ## 1. Title  (15 s)
 
@@ -71,7 +72,11 @@ Sources of error in measurement: movement, finger pressure, cold hands and room 
 
 To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements.
 
-## 14. Conclusion  (30 s)
+## 14. How the project changed  (30 s)
+
+My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place.
+
+## 15. Conclusion  (30 s)
 
 I do not have a conclusion yet, because no real data has been collected. After the accuracy sessions, this project will show how closely the wearable agrees with a reference oximeter at rest, how much of a recording gives a valid signal, and, if approved, whether flagged dips match logged ones. It cannot show whether anyone has sleep apnea. Thank you; I am happy to take questions.
 

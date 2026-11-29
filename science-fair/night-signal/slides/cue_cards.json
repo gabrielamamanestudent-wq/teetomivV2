@@ -1,5 +1,5 @@
 {
- "total": 520,
+ "total": 550,
  "cards": [
   {
    "n": 1,
@@ -187,14 +187,29 @@
     "Pending: her review of the revised proposal, ethics + consent",
     "Pending: build + all real measurements"
    ],
-   "next": "So, what can I conclude?",
+   "next": "How the project changed since September.",
    "script": "To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements."
   },
   {
    "n": 14,
-   "title": "Conclusion",
+   "title": "How the project changed",
    "secs": 30,
    "running": "8:40",
+   "cues": [
+    "September: “catch sleep apnea”, an AHI score, simulated numbers shown as results",
+    "Oct 8: Ms. Ireland asked how I’d tell an oxygen dip from apnea; oxygen alone can’t",
+    "Now: accuracy vs a reference + flagged dips per hour of valid signal",
+    "Simulated numbers labelled demo; real results after approval",
+    "Build: parts rechecked, firmware compiles, every fit checked"
+   ],
+   "next": "So, what can I conclude?",
+   "script": "My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place."
+  },
+  {
+   "n": 15,
+   "title": "Conclusion",
+   "secs": 30,
+   "running": "9:10",
    "cues": [
     "No conclusion yet: no real data",
     "Will show: agreement at rest, % valid signal, whether logged dips are flagged",

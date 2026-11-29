@@ -51,7 +51,8 @@ const CUES = {
   "Signal quality": [["4 checks: finger on · sensor-valid · 70–100% · no movement within 5 s", "Rate = flagged events ÷ hours of valid signal", "Not per hour of sleep: the device cannot measure sleep", "Every report states the % of valid signal"], "How I will interpret the results."],
   "Analysis: interpretation": [["Supported if 95% of differences are within ±3 points (at rest)", "The reference itself is typically about ±2 points", "Flagged event = oxygen dip, not apnea; overnight unverified", "Breath-holds: only awake, induced dips", "Against: wide limits, bias, low % valid, missed dips"], "What could go wrong."],
   "Sources of error": [["Measurement: movement, pressure, cold hands, light", "Skin tone can bias oximeters (Sjoding et al., 2020)", "Method: no airflow / effort / sleep → cannot identify apnea", "Awake ≠ asleep; breath-hold ≠ apnea; one participant", "Battery 4–5 h = estimate → USB power for v1"], "Where the project stands today."],
-  "Status": [["Done: design, firmware (not on hardware), software (simulated data), app + 3D", "Oct 9: revised scope agreed with Ms. Ireland", "Pending: her review of the revised proposal, ethics + consent", "Pending: build + all real measurements"], "So, what can I conclude?"],
+  "Status": [["Done: design, firmware (not on hardware), software (simulated data), app + 3D", "Oct 9: revised scope agreed with Ms. Ireland", "Pending: her review of the revised proposal, ethics + consent", "Pending: build + all real measurements"], "How the project changed since September."],
+  "How the project changed": [["September: “catch sleep apnea”, an AHI score, simulated numbers shown as results", "Oct 8: Ms. Ireland asked how I’d tell an oxygen dip from apnea; oxygen alone can’t", "Now: accuracy vs a reference + flagged dips per hour of valid signal", "Simulated numbers labelled demo; real results after approval", "Build: parts rechecked, firmware compiles, every fit checked"], "So, what can I conclude?"],
   "Conclusion": [["No conclusion yet: no real data", "Will show: agreement at rest, % valid signal, whether logged dips are flagged", "Cannot show: whether anyone has sleep apnea", "Thank you. Questions?"], ""],
 };
 // Likely questions, with short answers (Q&A prep cards).
@@ -293,6 +294,22 @@ bullets(s, ["Design, parts list and build guide", "Firmware written (not yet run
 T(s, "Planned or pending", { x: 7.12, y: 2.28, w: 5.1, h: 0.4, fontSize: 19, bold: true, color: C.ORANGE });
 bullets(s, ["Ms. Ireland’s review of the revised proposal", "Ethics approval and signed consent", "Build and check the prototype", "Accuracy sessions against the reference", "Overnight recordings and optional breath-hold test (if approved)", "Real results and analysis (by January 11)"], 7.12, 2.8, 5.2, 13.5, 0.14);
 notes(s, "Status", 35, "To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements.");
+
+/* ---------------- 13b. THEN VS NOW ---------------- */
+s = slide(false); eyebrow(s, "Project history · Sept 10 → Nov 29"); title(s, "How the project changed.");
+table(s, [["", "First version (Sept – early Oct)", "Now (Nov 29)"],
+  ["Question", "Can a cheap wearable catch sleep apnea and score it (AHI)?", "How accurately does it measure SpO₂ and heart rate, and can it flag oxygen dips?"],
+  ["Events", "“Apnea events”, AHI score, Normal / Mild / Moderate / Severe", "Flagged desaturation events ÷ hours of valid signal; not an AHI, no diagnosis"],
+  ["Results", "Simulated numbers shown as findings: ± 0.56 %, “Supported. So far.”", "Labelled demonstration data; real results pending; “No conclusion yet.”"],
+  ["Signal quality", "Sensor-valid + range only; divided by total time, gaps included", "Adds finger + movement checks; divided by valid time only; % valid reported"],
+  ["Breath-holds", "Used to validate apnea detection", "Optional, only if approved; checks dip flagging only"],
+  ["Approvals", "Human-subject form ticked; ethics package drafted", "Scope agreed with Ms. Ireland (Oct 9); no test before ethics approval + consent"],
+  ["Build", "Parts list from listings, not checked", "Parts rechecked, firmware compile-checked, every connection and fit checked"]],
+  { x: 0.75, y: 1.85, w: 11.83, colW: [1.85, 4.7, 5.28], fontSize: 11.5, rowH: 0.5, softCols: [1] });
+card(s, 0.75, 6.42, 11.83, 0.52, "FFF4E5");
+T(s, [{ text: "Why it changed: ", options: { bold: true, color: "B25000" } }, { text: "my teacher asked how I would tell an oxygen drop from an actual apnea. With oxygen and heart rate alone, I can’t.", options: { color: C.INK } }],
+  { x: 1.05, y: 6.53, w: 11.3, h: 0.32, fontSize: 12.5 });
+notes(s, "How the project changed", 30, "My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place.");
 
 /* ---------------- 14. CONCLUSION ---------------- */
 s = slide(true, null, "bg_glow_low.jpg"); eyebrow(s, "Conclusion"); title(s, "No conclusion yet.", { fontSize: 54, h: 1.1 });
