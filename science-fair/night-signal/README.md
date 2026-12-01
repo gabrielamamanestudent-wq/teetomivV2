@@ -165,8 +165,24 @@ python build_app.py --night ../analysis/night.csv --reference ../analysis/night_
 python start_app.py          # Chrome/Edge: Live tab connects to the device
 ```
 
-Copy the new chart PNGs into `slides/assets/` and run `node build_deck.js` to
-rebuild the presentation. Then run `node build_cue_cards.js` so the cue cards match the slides.
+### Putting real results into the slides (one command)
+
+For each 30-minute accuracy session you have two files: the wearable's recording
+(from `record.py`) and the reference readings you wrote down every 2 minutes,
+typed into a CSV with the columns `timestamp,ref_spo2,ref_hr`. Then:
+
+```bash
+cd analysis
+python update_results.py --session session1.csv session1_reference.csv \
+                         --session session2.csv session2_reference.csv \
+                         --night night1.csv            # --night only if overnight recordings were approved
+```
+
+It combines every session, redraws the two result charts, writes `slides/results.json`,
+and rebuilds the slides and cue cards. "What I'll measure" becomes **What I measured**,
+"How I'll know if I'm right" becomes **Was I right?**, and the conclusion slide shows the
+result and whether the hypothesis held. Read the new slides with Ms. Ireland before presenting.
+(`python update_results.py --demo` puts the practice data back.)
 
 ---
 

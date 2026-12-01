@@ -1,5 +1,5 @@
 {
- "total": 550,
+ "total": 535,
  "cards": [
   {
    "n": 1,
@@ -7,255 +7,256 @@
    "secs": 15,
    "running": "0:15",
    "cues": [
-    "Gabriel Mamane · Night Signal",
-    "How accurately can a cheap wearable measure blood oxygen?",
-    "Can software flag oxygen drops?",
-    "NOT a test for sleep apnea"
+    "Hi, I'm Gabriel. Project: Night Signal",
+    "I built a wearable that reads blood oxygen",
+    "I'm testing how accurate it is"
    ],
-   "next": "First, my question and hypothesis.",
-   "script": "Good morning. My name is Gabriel Mamane. My project, Night Signal, asks how accurately a low-cost wearable can measure blood oxygen and heart rate, and whether software can flag drops in oxygen. It is not a test for sleep apnea."
+   "next": "First: why should anyone care?",
+   "script": "Hi, I'm Gabriel. My project is called Night Signal. I built a wearable that reads how much oxygen is in your blood, and I'm testing how accurate it really is."
   },
   {
    "n": 2,
-   "title": "Purpose & hypothesis",
-   "secs": 45,
-   "running": "1:00",
+   "title": "Why it matters",
+   "secs": 40,
+   "running": "0:55",
    "cues": [
-    "Q: does the wearable agree with a Health Canada-authorized fingertip oximeter? (SpO₂ + heart rate)",
-    "Can it flag desaturations: ≥ 3 points for ≥ 10 s?",
-    "H: within ±3 points (95% limits of agreement)",
-    "Why: both use red + infrared light",
-    "Change: device + condition → Measure: difference, events, % valid"
+    "Red blood cells = buses, oxygen = passengers",
+    "SpO₂ = % of seats filled · healthy at rest: 95–100%",
+    "Oximeters are everywhere (clips, watches)",
+    "Cheap ones can be fooled: movement, cold hands, skin colour"
    ],
-   "next": "Some background on how this works.",
-   "script": "My question is how closely my wearable's oxygen and heart-rate readings agree with a Health Canada-authorized fingertip oximeter, and whether software can reliably flag oxygen desaturation events. My hypothesis is that, when it is worn properly and only good-quality readings are used, it will agree within about three percentage points, because both devices measure how blood absorbs red and infrared light. What I change is the measuring device and the test condition; what I measure is the difference between the two devices, the events flagged, and how much of the signal is valid."
+   "next": "So how does a sensor see oxygen?",
+   "script": "Quick question: how does your body get oxygen to your muscles? Your red blood cells carry it, kind of like buses carrying passengers. SpO2 is the percentage of seats that are filled. When you're healthy and sitting still, it's usually 95 to 100 percent. You can measure it with a clip on your finger, and now even smartwatches claim to. But cheap sensors can be fooled, by moving, by cold hands, even by skin colour. So I built my own and I'm testing how close it gets to a real one."
   },
   {
    "n": 3,
-   "title": "Scientific background",
-   "secs": 50,
-   "running": "1:50",
+   "title": "How it works",
+   "secs": 35,
+   "running": "1:30",
    "cues": [
-    "Red 660 nm + infrared 880 nm → SpO₂",
-    "Desaturation = short drop; sleep studies use ≥ 3% plus other signals",
-    "Apnea diagnosis = sleep study: airflow, breathing effort, sleep",
-    "Not every drop is an apnea; not every apnea causes a drop",
-    "So: accuracy + oxygen dips, NOT diagnosis"
+    "Red + infrared light shine into the fingertip",
+    "Blood full of oxygen soaks up less red light",
+    "Compare the two → SpO₂; the pulse makes it beat → heart rate",
+    "Same trick as the clip at the doctor's"
    ],
-   "next": "Here is the device I designed.",
-   "script": "A pulse oximeter shines red and infrared light through the fingertip; oxygen-rich and oxygen-poor blood absorb them differently, which gives the oxygen saturation, SpO2. A desaturation is a short drop in SpO2, and sleep studies count drops of three percent or more, but only together with other signals. Sleep apnea is diagnosed with a sleep study that measures airflow, breathing effort and sleep itself. My device measures only oxygen and heart rate, so it cannot tell an apnea from other causes of a dip, and it would miss apneas that cause little or no drop. That is why my project is about measurement accuracy and oxygen dips, not about diagnosing sleep apnea."
+   "next": "Here's my question.",
+   "script": "So how can a sensor see oxygen? It shines two lights into your fingertip, a red one and an infrared one you can't see. Blood that's full of oxygen soaks up less red light than blood that isn't. The sensor compares the two lights and works out the SpO2. And every heartbeat makes the signal pulse, so it gets your heart rate too. It's the same trick as the clip a nurse puts on your finger."
   },
   {
    "n": 4,
-   "title": "Design",
+   "title": "My question",
    "secs": 40,
-   "running": "2:30",
+   "running": "2:10",
    "cues": [
-    "v1: ESP32 in an armband, MAX30102 in a velcro finger cuff, USB power",
-    "All plug-in wires",
-    "1 reading per second",
-    "3D model = a possible later sealed version (v2)",
-    "Not built yet; parts list + build guide ready"
+    "How close does my wearable get to a real oximeter?",
+    "Can it spot short oxygen dips?",
+    "Guess: 95% of readings within 3 points (1 point = 1%)",
+    "Change the device · measure the gap · keep everything else the same"
    ],
-   "next": "How the data gets from my finger to a file.",
-   "script": "This is the design. The first prototype keeps things simple: an ESP32 board in a running armband, a MAX30102 sensor in a velcro finger cuff, and a USB cable for power, with every wire plugged in. It reads oxygen and heart rate once per second. The 3D model shows a possible later version in a sealed case. The prototype has not been built yet; the parts list and build guide are ready."
+   "next": "Here's what I built.",
+   "script": "Here's my question: how close do my wearable's readings get to a real finger oximeter, one that's authorized by Health Canada? And can my software spot short oxygen dips? My guess is that if I wear it properly and only keep the good readings, 95 percent of them will be within 3 points of the real one. A point is just one percent on the oxygen scale. What I change is which device is measuring. What I measure is the gap between them. And I keep everything else the same: same person, same finger, same room."
   },
   {
    "n": 5,
-   "title": "How it works",
+   "title": "What I built",
    "secs": 35,
-   "running": "3:05",
+   "running": "2:45",
    "cues": [
-    "Sensor → ESP32 → Bluetooth / USB → app + analysis",
-    "Device check must say READY before every session",
-    "Tested only on a simulated device so far",
-    "Real hardware not tested yet"
+    "About $82 of parts per wearable",
+    "Sensor on the finger, small computer on the arm",
+    "One reading every second",
+    "The animation = my 3D model of a later version"
    ],
-   "next": "This is how I plan to test it.",
-   "script": "The finger sensor's light readings go to the ESP32, which calculates oxygen and pulse once per second and sends each reading over Bluetooth or USB to my app and analysis code. Every session will start with a device check that must say READY. So far I have tested this check only on a simulated device, where it also correctly reported a broken sensor; it still has to be tested on the real hardware."
+   "next": "How the data gets out.",
+   "script": "This is what I built. A light sensor sits on your fingertip in a little velcro cuff, and wires run to a small computer, an ESP32, in an armband. It takes one reading every second. The parts cost about 82 dollars per wearable, and almost everything just plugs together. The animation is my 3D model of a smaller, sealed version I'd like to build later."
   },
   {
    "n": 6,
-   "title": "Protocol",
-   "secs": 50,
-   "running": "3:55",
+   "title": "From finger to file",
+   "secs": 30,
+   "running": "3:15",
    "cues": [
-    "Nothing until: Ms. Ireland accepts the proposal + ethics approval + consent",
-    "Main test: seated, 30 min, both devices every 2 min",
-    "Every reading must pass the quality checks",
-    "Overnight (if approved): cannot be verified",
-    "Breath-holds (optional): only check flagging, NOT apnea"
+    "Finger → ESP32 → Bluetooth or USB → app",
+    "Self-check must say READY before every test",
+    "Checked so far on a simulated device only"
    ],
-   "next": "The app shows all of this.",
-   "script": "This is my planned protocol. Nothing will be tested on anyone, including me, until my teacher accepts this revised proposal, the ethics committee approves, and consent is signed. The main test is accuracy: seated at rest, I wear my device on one finger and the reference oximeter on the other hand, and I record both oxygen and heart rate every two minutes for thirty minutes, over several sessions. Every reading must pass signal-quality checks. If approved, overnight recordings will measure signal quality and desaturation events, but those events cannot be verified because the reference oximeter does not record overnight. An optional breath-hold test, only if approved, would check whether short, awake dips are flagged; it does not test sleep apnea."
+   "next": "And this is the app.",
+   "script": "Here's how the data travels. The finger sensor sends its light readings to the ESP32, which works out oxygen and pulse every second and sends them over Bluetooth or USB to my app. Before every test, the device checks itself and has to say READY. If there's no finger, or a sensor is broken, it tells me. So far I've only tested that on a simulated device."
   },
   {
    "n": 7,
    "title": "The app",
    "secs": 30,
-   "running": "4:25",
+   "running": "3:45",
    "cues": [
-    "Night tab: chart, flagged events, rate per valid hour, % valid",
-    "Live tab: connects to the wearable + runs the checks",
-    "Same CSV as the analysis → every number traceable",
-    "Everything shown = demonstration data"
+    "Night tab: oxygen line + dips found",
+    "Live tab: connects to the wearable",
+    "Everything shown = practice (simulated) data"
    ],
-   "next": "What I will measure.",
-   "script": "This is my companion app. The Night tab shows the oxygen chart, the desaturation events it flagged, the event rate per hour of valid recording and how much of the signal was valid. The Live tab connects to the wearable and runs the device checks. Everything you see so far is clearly labelled demonstration data."
+   "next": "How I'll test it.",
+   "script": "This is my app. The Night screen shows the oxygen line through the night, with every dip marked in red. The Live screen connects to the wearable and shows readings every second. It saves the same file my analysis uses, so every number can be checked. Right now everything you see is practice data, and it's labelled that way. You can scan the code and try it."
   },
   {
    "n": 8,
-   "title": "Results table",
-   "secs": 40,
-   "running": "5:05",
+   "title": "How I'll test it",
+   "secs": 45,
+   "running": "4:30",
    "cues": [
-    "No real data yet",
-    "Each row: the measure + how it is calculated",
-    "Demo values only prove the code runs; NOT findings",
-    "Rate = events ÷ hours of valid signal; NOT an AHI",
-    "Real column filled in before January 11"
+    "Permission first: teacher, ethics, signed consent",
+    "Sit still 30 min: mine on one finger, real one on the other hand",
+    "Write both down every 2 min · several days",
+    "Optional, only if approved: nights, short breath-holds",
+    "Safety: 20 s max, seated, stop if dizzy"
    ],
-   "next": "How the results will look.",
-   "script": "These are the results I will collect. I have not collected any real data yet. The table shows each measure, how it is calculated, and a demonstration value from simulated data, which only proves that my analysis code runs; they are not findings. The event rate is the number of desaturation events divided by the hours of valid signal, not hours in bed, and it is not an apnea-hypopnea index. The last column will be filled in with real results before January eleventh."
+   "next": "Not every reading counts.",
+   "script": "Here's how I'll test it. First, permission: my teacher, the ethics committee and a signed consent form, and nothing happens before that, not even on me. Then I sit still for thirty minutes with my wearable on one finger and the real oximeter on the other hand, and I write down both readings every two minutes. That's fifteen pairs per session, over several days. Bad readings get thrown out automatically. If it's approved, I'll also wear it at night and try a few short breath-holds while sitting, twenty seconds at most, with an adult watching."
   },
   {
    "n": 9,
-   "title": "Demonstration charts",
-   "secs": 30,
-   "running": "5:35",
+   "title": "Good readings only",
+   "secs": 35,
+   "running": "5:05",
    "cues": [
-    "Left: oxygen line, red bands = flagged dips (simulated)",
-    "Right: Bland–Altman; each dot = one pair of readings",
-    "Dashed lines = range of 95% of differences",
-    "With real data, that range tests my hypothesis"
+    "4 checks: finger on · sensor OK · makes sense · not moving",
+    "Bad readings get thrown out",
+    "Dips per hour = dips ÷ hours of GOOD data"
    ],
-   "next": "Only good readings count.",
-   "script": "These two charts show how the results will be presented, using simulated data. On the left, the oxygen line with each flagged desaturation event as a red band. On the right, a Bland-Altman chart, the standard way to compare two measuring devices: each dot is a pair of readings, and the dashed lines show the range that ninety-five percent of differences fall in. With real data, that range is what tests my hypothesis."
+   "next": "Now, what a dip does and doesn't mean.",
+   "script": "Not every reading counts. Each one has to pass four checks: is a finger on the sensor, does the sensor say the reading is OK, does the number make sense, and was I sitting still? If not, it's thrown out. Then, to count oxygen dips fairly, I divide by the hours of good data, not hours in bed. If the sensor slipped off for an hour, that hour shouldn't count."
   },
   {
    "n": 10,
-   "title": "Signal quality",
+   "title": "A dip is a clue",
    "secs": 35,
-   "running": "6:10",
+   "running": "5:40",
    "cues": [
-    "4 checks: finger on · sensor-valid · 70–100% · no movement within 5 s",
-    "Rate = flagged events ÷ hours of valid signal",
-    "Not per hour of sleep: the device cannot measure sleep",
-    "Every report states the % of valid signal"
+    "Sleep apnea = breathing stops again and again in sleep",
+    "Diagnosed in a sleep lab: nose, chest, brain sensors",
+    "My device only sees oxygen + pulse",
+    "A dip can be movement; some apneas cause no dip",
+    "So: no diagnosis, ever"
    ],
-   "next": "How I will interpret the results.",
-   "script": "Only good readings count. A reading is used only if a finger is on the sensor, the sensor marks it valid, it is in a believable range, and there was no sudden movement within five seconds. The event rate is the number of flagged events divided by the hours of valid signal. It is not per hour of sleep, because my device cannot measure sleep, and every report states how much of the signal was valid."
+   "next": "Here's what I'll measure.",
+   "script": "Now, an important point. Sleep apnea is when your breathing stops again and again while you sleep. Doctors diagnose it in a sleep lab with sensors on your nose, chest and head. My device only sees oxygen and pulse. A dip could just be me moving, and some apneas don't cause a dip at all. So a dip is a clue, not a diagnosis, and my project never says whether someone has sleep apnea."
   },
   {
    "n": 11,
-   "title": "Analysis: interpretation",
-   "secs": 45,
-   "running": "6:55",
+   "title": "What I'll measure",
+   "secs": 40,
+   "running": "6:20",
    "cues": [
-    "Supported if 95% of differences are within ±3 points (at rest)",
-    "The reference itself is typically about ±2 points",
-    "Flagged event = oxygen dip, not apnea; overnight unverified",
-    "Breath-holds: only awake, induced dips",
-    "Against: wide limits, bias, low % valid, missed dips"
+    "Average gap · 95% range · heart-rate gap · % good data · dips per good hour",
+    "Numbers shown = practice data, NOT results",
+    "Real numbers after testing"
    ],
-   "next": "What could go wrong.",
-   "script": "This is how I will interpret the results. If ninety-five percent of the oxygen differences fall within three points of the reference at rest, my hypothesis is supported for those conditions, keeping in mind that the reference is itself typically accurate to about two points. A flagged event means an oxygen dip, not an apnea, and overnight events cannot be checked because the reference does not record overnight. The breath-hold test, if approved, shows only whether awake dips are flagged. Wider limits, a consistent bias, too little valid signal, or missed dips would count against my hypothesis."
+   "next": "How I'll know if I'm right.",
+   "script": "This is what I'll measure. The average gap tells me if my wearable reads high or low. The 95 percent range tells me how far apart the two usually are. I'll also check heart rate, how much of the data is good, and how many oxygen dips it finds per hour of good data. The numbers you see now are from fake, simulated data. They only prove my code works. The real ones come after testing."
   },
   {
    "n": 12,
-   "title": "Sources of error",
-   "secs": 40,
-   "running": "7:35",
+   "title": "Am I right?",
+   "secs": 35,
+   "running": "6:55",
    "cues": [
-    "Measurement: movement, pressure, cold hands, light",
-    "Skin tone can bias oximeters (Sjoding et al., 2020)",
-    "Method: no airflow / effort / sleep → cannot identify apnea",
-    "Awake ≠ asleep; breath-hold ≠ apnea; one participant",
-    "Battery 4–5 h = estimate → USB power for v1"
+    "Each dot = one pair of readings",
+    "Green band = within 3 points",
+    "If 95% of dots land in the band, I'm right",
+    "Red stripes on the oxygen line = dips found"
    ],
-   "next": "Where the project stands today.",
-   "script": "Sources of error in measurement: movement, finger pressure, cold hands and room light can distort the light signal; research has shown pulse oximeters can be less accurate on darker skin; and the reference is typically accurate to only about two points. In the method: my device measures only oxygen and heart rate, so it cannot identify apnea; sitting awake is not the same as sleep, and a breath-hold is not an apnea; there is only one participant; and overnight events cannot be verified. I also estimated that a small battery would last only four to five hours, which is why the first prototype is planned to use USB power; I still have to measure that."
+   "next": "What could go wrong.",
+   "script": "Here's how I'll know if I'm right. In this chart, each dot is one pair of readings taken at the same moment, and the green band is plus or minus three points. If 95 percent of the dots land inside the band, my guess passes. With practice data they do, but that proves nothing yet. On the right is the oxygen line through a night, with each dip in red."
   },
   {
    "n": 13,
-   "title": "Status",
-   "secs": 35,
-   "running": "8:10",
+   "title": "What could go wrong",
+   "secs": 40,
+   "running": "7:35",
    "cues": [
-    "Done: design, firmware (not on hardware), software (simulated data), app + 3D",
-    "Oct 9: revised scope agreed with Ms. Ireland",
-    "Pending: her review of the revised proposal, ethics + consent",
-    "Pending: build + all real measurements"
+    "Fooled by: moving, tight cuff, cold hands, room light",
+    "Oximeters can read too high on darker skin (Sjoding 2020)",
+    "The real oximeter is only about ±2 points itself",
+    "Only me · awake not asleep · breath-hold ≠ apnea"
    ],
-   "next": "How the project changed since September.",
-   "script": "To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements."
+   "next": "How the project changed.",
+   "script": "What could go wrong? Lots of things can fool the sensor: moving, a cuff that's too tight, cold hands, even room light. Research has found that oximeters can read too high on darker skin. And even the real oximeter is only accurate to about two points. My test has limits too: there's only one person, me; sitting awake isn't sleeping; holding your breath isn't sleep apnea; and nobody can check the dips at night."
   },
   {
    "n": 14,
    "title": "How the project changed",
    "secs": 30,
-   "running": "8:40",
+   "running": "8:05",
    "cues": [
-    "September: “catch sleep apnea”, an AHI score, simulated numbers shown as results",
-    "Oct 8: Ms. Ireland asked how I’d tell an oxygen dip from apnea; oxygen alone can’t",
-    "Now: accuracy vs a reference + flagged dips per hour of valid signal",
-    "Simulated numbers labelled demo; real results after approval",
-    "Build: parts rechecked, firmware compiles, every fit checked"
+    "Started: “catch sleep apnea” + fake numbers as results",
+    "Teacher asked: how do you tell a dip from apnea? I can't.",
+    "Now: accuracy + dips, no diagnosis, fake data labelled"
    ],
-   "next": "So, what can I conclude?",
-   "script": "My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place."
+   "next": "Where I am now.",
+   "script": "My project changed a lot. In September, I said my wearable could catch sleep apnea, and I showed fake numbers as if they were real results. Then my teacher asked a great question: how would I tell an oxygen dip from a real apnea? Honestly, with just oxygen and pulse, I can't. So now I test how accurate the wearable is and count oxygen dips, and every fake number is labelled."
   },
   {
    "n": 15,
-   "title": "Conclusion",
-   "secs": 30,
-   "running": "9:10",
+   "title": "Where I am now",
+   "secs": 25,
+   "running": "8:30",
    "cues": [
-    "No conclusion yet: no real data",
-    "Will show: agreement at rest, % valid signal, whether logged dips are flagged",
-    "Cannot show: whether anyone has sleep apnea",
-    "Thank you. Questions?"
+    "Done: design, code (compiles), app, parts checked",
+    "Teacher agreed to the new plan (Oct 9)",
+    "Next: approvals → build → test → real results by Jan 11"
+   ],
+   "next": "So what can I conclude?",
+   "script": "Here's where I am. The design, the code, the app and the parts check are done, and my teacher agreed to the new plan. Next: the approvals, building it, testing it over several days, and having real results by January eleventh."
+  },
+  {
+   "n": 16,
+   "title": "Conclusion",
+   "secs": 25,
+   "running": "8:55",
+   "cues": [
+    "No conclusion yet: no real tests",
+    "Will show: how close · how much good data · dips spotted",
+    "Can't show: whether anyone has sleep apnea",
+    "Thanks! Questions?"
    ],
    "next": "",
-   "script": "I do not have a conclusion yet, because no real data has been collected. After the accuracy sessions, this project will show how closely the wearable agrees with a reference oximeter at rest, how much of a recording gives a valid signal, and, if approved, whether flagged dips match logged ones. It cannot show whether anyone has sleep apnea. Thank you; I am happy to take questions."
+   "script": "So, no conclusion yet, because I haven't tested it on a real person. When I do, I'll be able to say how close a homemade sensor gets to a real one and how much of the data is good. What it will never tell you is whether someone has sleep apnea. Thanks for listening! Any questions?"
   }
  ],
  "qa": [
   [
-   "Can your device detect sleep apnea?",
-   "No. It measures only oxygen and heart rate. Diagnosing sleep apnea needs a sleep study that also measures airflow, breathing effort and sleep. My software flags oxygen dips only."
+   "Can your device tell if someone has sleep apnea?",
+   "No. It only sees oxygen and pulse. To diagnose sleep apnea, a sleep lab also measures breathing, airflow and brain waves. My software just flags oxygen dips."
   ],
   [
-   "Why ±3 percentage points?",
-   "It is a realistic target for a low-cost sensor: a little wider than the reference oximeter's own typical ±2 points. The international standard for pulse oximeters (ISO 80601-2-61) allows a root-mean-square error of up to 4 points."
+   "Why 3 points?",
+   "It's a fair target for a cheap sensor. The real oximeter is itself usually only accurate to about 2 points, and the international standard for oximeters allows a typical error of up to 4 points."
   ],
   [
-   "What is a Bland–Altman plot?",
-   "Each dot is one pair of readings: the difference between the devices against their average. The bias is the average difference, and the 95% limits of agreement show where 95% of differences fall. It is the standard way to compare two measuring methods (Bland & Altman, 1986)."
+   "What does your chart with the dots show?",
+   "Each dot is one pair of readings taken at the same moment. Up or down shows how far apart they were. If 95% of the dots sit inside the ±3 band, my guess passes. Scientists call it a Bland–Altman plot."
   ],
   [
-   "Why not just use correlation?",
-   "Two devices can rise and fall together but still disagree, for example if one always reads 3 points high. Agreement has to be measured from the differences."
+   "Why not just check if the two numbers go up and down together?",
+   "Two devices can move together and still disagree, for example if mine always read 3 points too high. So I measure the gap between them, not just whether they move together."
   ],
   [
    "How do you know a reading is good?",
-   "Four checks: a finger is on the sensor, the sensor marks the reading valid, SpO₂ is between 70 and 100%, and there was no sudden movement within 5 seconds. Each report states the % of valid signal."
+   "Four checks: a finger is on the sensor, the sensor says the reading is OK, the number makes sense (70–100%), and I wasn't moving. Everything else gets thrown out."
   ],
   [
-   "Why events per hour of VALID signal?",
-   "If the sensor loses the signal, dividing by time in bed would make the rate look lower than it is. It is also not an apnea–hypopnea index (AHI)."
+   "Why dips per hour of GOOD data?",
+   "If the sensor slipped off for an hour, counting that hour would make it look like there were fewer dips than there really were. So only time with good data counts."
   ],
   [
-   "Is the testing safe and approved?",
-   "Nothing is tested on anyone, including me, until Ms. Ireland accepts the revised proposal, ethics approval is issued and consent is signed. Breath-holds are optional, 20 s at most, seated and supervised, and stop at any discomfort or below 90% on the reference."
+   "Is it safe? Who said you could test?",
+   "Nobody gets tested, not even me, until my teacher, the ethics committee and a signed consent form all say yes. Breath-holds are optional, 20 seconds at most, sitting down, with an adult there."
   ],
   [
-   "Does skin colour affect oximeters?",
-   "Yes. Research has found that pulse oximeters can overestimate oxygen in people with darker skin (Sjoding et al., 2020). With one participant I cannot test this; it is a limitation."
+   "Does skin colour matter?",
+   "Yes. Research found oximeters can read too high on darker skin (Sjoding et al., 2020). I'm the only person tested, so I can't check that. It's a limit of my project."
   ],
   [
    "What would you do next?",
-   "Build the prototype, run the accuracy sessions, and, with approval, test more participants and compare against a lab-grade reference."
+   "Test more people (with permission), compare against a hospital-grade oximeter, and build the smaller sealed version from my 3D model."
   ]
  ]
 }

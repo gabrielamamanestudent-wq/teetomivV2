@@ -36,36 +36,51 @@ const C = { BLACK: "000000", INK: "1D1D1F", GRAY: "6E6E73", GRAYD: "86868B", GRA
 const F = "Inter";                          // a Google Font: looks the same in Google Slides, PowerPoint and Keynote
 const MONO = "Roboto Mono";                 // also a Google Font
 const NOTES = [];                           // [title, seconds, script, cues, transition] — also written to speaker_script.md and cue_cards.json
-// Cue cards: short prompts to glance at while presenting (the full script stays in speaker_script.md).
-// [cues, transition] per presented slide, keyed by the notes() title. Also written to cue_cards.json.
+
+// ---- results: slides/results.json, written by analysis/update_results.py ("demo" until real recordings exist) ----
+const RES = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "results.json"), "utf8")); } catch (e) { return null; } })();
+const REAL = !!RES && RES.mode === "real";
+const pts = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "−") + Math.abs(x).toFixed(1));   // signed, one decimal
+const SP = RES && RES.spo2, HR = RES && RES.hr, NI = RES && RES.nights;
+const DATA_WORD = REAL ? "real recordings" : "practice (simulated) data";
+// ---- cost per wearable, from parts.json (shared items left out) ----
+const PARTS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "parts.json"), "utf8")).parts;
+const PER_WEARABLE = Math.round(PARTS.reduce((t, q) => t + (q.kind === "unit" ? q.price / q.pack : q.kind === "wires" ? q.price / 5 : q.kind === "velcro" ? q.price / 100 : 0), 0));
+const REF_PRICE = Math.round((PARTS.find((q) => q.id === "ref") || { price: 0 }).price);
+
+// Cue cards: what to glance at while talking (the full script is in speaker_script.md).
+// [cues, lead-in to the next slide] per presented slide, keyed by the notes() title. Also written to cue_cards.json.
 const CUES = {
-  "Title": [["Gabriel Mamane · Night Signal", "How accurately can a cheap wearable measure blood oxygen?", "Can software flag oxygen drops?", "NOT a test for sleep apnea"], "First, my question and hypothesis."],
-  "Purpose & hypothesis": [["Q: does the wearable agree with a Health Canada-authorized fingertip oximeter? (SpO₂ + heart rate)", "Can it flag desaturations: ≥ 3 points for ≥ 10 s?", "H: within ±3 points (95% limits of agreement)", "Why: both use red + infrared light", "Change: device + condition → Measure: difference, events, % valid"], "Some background on how this works."],
-  "Scientific background": [["Red 660 nm + infrared 880 nm → SpO₂", "Desaturation = short drop; sleep studies use ≥ 3% plus other signals", "Apnea diagnosis = sleep study: airflow, breathing effort, sleep", "Not every drop is an apnea; not every apnea causes a drop", "So: accuracy + oxygen dips, NOT diagnosis"], "Here is the device I designed."],
-  "Design": [["v1: ESP32 in an armband, MAX30102 in a velcro finger cuff, USB power", "All plug-in wires", "1 reading per second", "3D model = a possible later sealed version (v2)", "Not built yet; parts list + build guide ready"], "How the data gets from my finger to a file."],
-  "How it works": [["Sensor → ESP32 → Bluetooth / USB → app + analysis", "Device check must say READY before every session", "Tested only on a simulated device so far", "Real hardware not tested yet"], "This is how I plan to test it."],
-  "Protocol": [["Nothing until: Ms. Ireland accepts the proposal + ethics approval + consent", "Main test: seated, 30 min, both devices every 2 min", "Every reading must pass the quality checks", "Overnight (if approved): cannot be verified", "Breath-holds (optional): only check flagging, NOT apnea"], "The app shows all of this."],
-  "The app": [["Night tab: chart, flagged events, rate per valid hour, % valid", "Live tab: connects to the wearable + runs the checks", "Same CSV as the analysis → every number traceable", "Everything shown = demonstration data"], "What I will measure."],
-  "Results table": [["No real data yet", "Each row: the measure + how it is calculated", "Demo values only prove the code runs; NOT findings", "Rate = events ÷ hours of valid signal; NOT an AHI", "Real column filled in before January 11"], "How the results will look."],
-  "Demonstration charts": [["Left: oxygen line, red bands = flagged dips (simulated)", "Right: Bland–Altman; each dot = one pair of readings", "Dashed lines = range of 95% of differences", "With real data, that range tests my hypothesis"], "Only good readings count."],
-  "Signal quality": [["4 checks: finger on · sensor-valid · 70–100% · no movement within 5 s", "Rate = flagged events ÷ hours of valid signal", "Not per hour of sleep: the device cannot measure sleep", "Every report states the % of valid signal"], "How I will interpret the results."],
-  "Analysis: interpretation": [["Supported if 95% of differences are within ±3 points (at rest)", "The reference itself is typically about ±2 points", "Flagged event = oxygen dip, not apnea; overnight unverified", "Breath-holds: only awake, induced dips", "Against: wide limits, bias, low % valid, missed dips"], "What could go wrong."],
-  "Sources of error": [["Measurement: movement, pressure, cold hands, light", "Skin tone can bias oximeters (Sjoding et al., 2020)", "Method: no airflow / effort / sleep → cannot identify apnea", "Awake ≠ asleep; breath-hold ≠ apnea; one participant", "Battery 4–5 h = estimate → USB power for v1"], "Where the project stands today."],
-  "Status": [["Done: design, firmware (not on hardware), software (simulated data), app + 3D", "Oct 9: revised scope agreed with Ms. Ireland", "Pending: her review of the revised proposal, ethics + consent", "Pending: build + all real measurements"], "How the project changed since September."],
-  "How the project changed": [["September: “catch sleep apnea”, an AHI score, simulated numbers shown as results", "Oct 8: Ms. Ireland asked how I’d tell an oxygen dip from apnea; oxygen alone can’t", "Now: accuracy vs a reference + flagged dips per hour of valid signal", "Simulated numbers labelled demo; real results after approval", "Build: parts rechecked, firmware compiles, every fit checked"], "So, what can I conclude?"],
-  "Conclusion": [["No conclusion yet: no real data", "Will show: agreement at rest, % valid signal, whether logged dips are flagged", "Cannot show: whether anyone has sleep apnea", "Thank you. Questions?"], ""],
+  "Title": [["Hi, I'm Gabriel. Project: Night Signal", "I built a wearable that reads blood oxygen", "I'm testing how accurate it is"], "First: why should anyone care?"],
+  "Why it matters": [["Red blood cells = buses, oxygen = passengers", "SpO₂ = % of seats filled · healthy at rest: 95–100%", "Oximeters are everywhere (clips, watches)", "Cheap ones can be fooled: movement, cold hands, skin colour"], "So how does a sensor see oxygen?"],
+  "How it works": [["Red + infrared light shine into the fingertip", "Blood full of oxygen soaks up less red light", "Compare the two → SpO₂; the pulse makes it beat → heart rate", "Same trick as the clip at the doctor's"], "Here's my question."],
+  "My question": [["How close does my wearable get to a real oximeter?", "Can it spot short oxygen dips?", "Guess: 95% of readings within 3 points (1 point = 1%)", "Change the device · measure the gap · keep everything else the same"], "Here's what I built."],
+  "What I built": [[`About $${PER_WEARABLE} of parts per wearable`, "Sensor on the finger, small computer on the arm", "One reading every second", "The animation = my 3D model of a later version"], "How the data gets out."],
+  "From finger to file": [["Finger → ESP32 → Bluetooth or USB → app", "Self-check must say READY before every test", "Checked so far on a simulated device only"], "And this is the app."],
+  "The app": [["Night tab: oxygen line + dips found", "Live tab: connects to the wearable", `Everything shown = ${DATA_WORD}`], "How I'll test it."],
+  "How I'll test it": [["Permission first: teacher, ethics, signed consent", "Sit still 30 min: mine on one finger, real one on the other hand", "Write both down every 2 min · several days", "Optional, only if approved: nights, short breath-holds", "Safety: 20 s max, seated, stop if dizzy"], "Not every reading counts."],
+  "Good readings only": [["4 checks: finger on · sensor OK · makes sense · not moving", "Bad readings get thrown out", "Dips per hour = dips ÷ hours of GOOD data"], "Now, what a dip does and doesn't mean."],
+  "A dip is a clue": [["Sleep apnea = breathing stops again and again in sleep", "Diagnosed in a sleep lab: nose, chest, brain sensors", "My device only sees oxygen + pulse", "A dip can be movement; some apneas cause no dip", "So: no diagnosis, ever"], REAL ? "Here's what I measured." : "Here's what I'll measure."],
+  "What I'll measure": [REAL ? [`${SP.pairs} pairs from ${SP.sessions} sessions`, `Average gap ${pts(SP.bias)} points`, `95% of gaps: ${pts(SP.loa_low)} to ${pts(SP.loa_high)} points`, NI ? `${NI.valid_pct.toFixed(0)}% good data · ${NI.rate.toFixed(1)} dips per good hour` : "No overnight recordings"]
+                         : ["Average gap · 95% range · heart-rate gap · % good data · dips per good hour", "Numbers shown = practice data, NOT results", "Real numbers after testing"], "How I'll know if I'm right."],
+  "Am I right?": [["Each dot = one pair of readings", "Green band = within 3 points", REAL ? (SP.within3 ? "95% inside the band → hypothesis supported (sitting still)" : "95% NOT inside the band → hypothesis not supported") : "If 95% of dots land in the band, I'm right", "Red stripes on the oxygen line = dips found"], "What could go wrong."],
+  "What could go wrong": [["Fooled by: moving, tight cuff, cold hands, room light", "Oximeters can read too high on darker skin (Sjoding 2020)", "The real oximeter is only about ±2 points itself", "Only me · awake not asleep · breath-hold ≠ apnea"], "How the project changed."],
+  "How the project changed": [["Started: “catch sleep apnea” + fake numbers as results", "Teacher asked: how do you tell a dip from apnea? I can't.", "Now: accuracy + dips, no diagnosis, fake data labelled"], "Where I am now."],
+  "Where I am now": [REAL ? ["Done: design, code, app, parts, approvals, testing", "Next: explain the results, ideas for next steps"] : ["Done: design, code (compiles), app, parts checked", "Teacher agreed to the new plan (Oct 9)", "Next: approvals → build → test → real results by Jan 11"], "So what can I conclude?"],
+  "Conclusion": [REAL ? [`Sitting still: 95% within ${pts(SP.loa_low)} to ${pts(SP.loa_high)} points`, SP.within3 ? "Hypothesis supported" : "Hypothesis not supported", "Can't tell if anyone has sleep apnea", "Thanks! Questions?"]
+                     : ["No conclusion yet: no real tests", "Will show: how close · how much good data · dips spotted", "Can't show: whether anyone has sleep apnea", "Thanks! Questions?"], ""],
 };
-// Likely questions, with short answers (Q&A prep cards).
+// Likely questions, with short answers in plain words (Q&A cards).
 const QA = [
-  ["Can your device detect sleep apnea?", "No. It measures only oxygen and heart rate. Diagnosing sleep apnea needs a sleep study that also measures airflow, breathing effort and sleep. My software flags oxygen dips only."],
-  ["Why ±3 percentage points?", "It is a realistic target for a low-cost sensor: a little wider than the reference oximeter's own typical ±2 points. The international standard for pulse oximeters (ISO 80601-2-61) allows a root-mean-square error of up to 4 points."],
-  ["What is a Bland–Altman plot?", "Each dot is one pair of readings: the difference between the devices against their average. The bias is the average difference, and the 95% limits of agreement show where 95% of differences fall. It is the standard way to compare two measuring methods (Bland & Altman, 1986)."],
-  ["Why not just use correlation?", "Two devices can rise and fall together but still disagree, for example if one always reads 3 points high. Agreement has to be measured from the differences."],
-  ["How do you know a reading is good?", "Four checks: a finger is on the sensor, the sensor marks the reading valid, SpO₂ is between 70 and 100%, and there was no sudden movement within 5 seconds. Each report states the % of valid signal."],
-  ["Why events per hour of VALID signal?", "If the sensor loses the signal, dividing by time in bed would make the rate look lower than it is. It is also not an apnea–hypopnea index (AHI)."],
-  ["Is the testing safe and approved?", "Nothing is tested on anyone, including me, until Ms. Ireland accepts the revised proposal, ethics approval is issued and consent is signed. Breath-holds are optional, 20 s at most, seated and supervised, and stop at any discomfort or below 90% on the reference."],
-  ["Does skin colour affect oximeters?", "Yes. Research has found that pulse oximeters can overestimate oxygen in people with darker skin (Sjoding et al., 2020). With one participant I cannot test this; it is a limitation."],
-  ["What would you do next?", "Build the prototype, run the accuracy sessions, and, with approval, test more participants and compare against a lab-grade reference."],
+  ["Can your device tell if someone has sleep apnea?", "No. It only sees oxygen and pulse. To diagnose sleep apnea, a sleep lab also measures breathing, airflow and brain waves. My software just flags oxygen dips."],
+  ["Why 3 points?", "It's a fair target for a cheap sensor. The real oximeter is itself usually only accurate to about 2 points, and the international standard for oximeters allows a typical error of up to 4 points."],
+  ["What does your chart with the dots show?", "Each dot is one pair of readings taken at the same moment. Up or down shows how far apart they were. If 95% of the dots sit inside the ±3 band, my guess passes. Scientists call it a Bland–Altman plot."],
+  ["Why not just check if the two numbers go up and down together?", "Two devices can move together and still disagree, for example if mine always read 3 points too high. So I measure the gap between them, not just whether they move together."],
+  ["How do you know a reading is good?", "Four checks: a finger is on the sensor, the sensor says the reading is OK, the number makes sense (70–100%), and I wasn't moving. Everything else gets thrown out."],
+  ["Why dips per hour of GOOD data?", "If the sensor slipped off for an hour, counting that hour would make it look like there were fewer dips than there really were. So only time with good data counts."],
+  ["Is it safe? Who said you could test?", "Nobody gets tested, not even me, until my teacher, the ethics committee and a signed consent form all say yes. Breath-holds are optional, 20 seconds at most, sitting down, with an adult there."],
+  ["Does skin colour matter?", "Yes. Research found oximeters can read too high on darker skin (Sjoding et al., 2020). I'm the only person tested, so I can't check that. It's a limit of my project."],
+  ["What would you do next?", "Test more people (with permission), compare against a hospital-grade oximeter, and build the smaller sealed version from my 3D model."],
 ];
 
 
@@ -123,207 +138,238 @@ function table(s, rows, o) {
 let s = slide(true, null, "bg_glow_center.jpg");
 T(s, "Health and Medical Sciences · Experimental project", { x: 0.75, y: 0.5, w: 11.83, h: 0.32, align: "center", fontSize: 14, bold: true, color: C.GRAYD });
 T(s, "Night Signal.", { x: 0.75, y: 0.88, w: 11.83, h: 1.1, align: "center", fontSize: 66, bold: true, color: C.WHITE });
-T(s, "How accurately can a low-cost wearable measure blood oxygen?", { x: 0.75, y: 1.98, w: 11.83, h: 0.5, align: "center", fontSize: 24, color: C.GRAYD });
+T(s, "Can a homemade wearable read your blood oxygen?", { x: 0.75, y: 1.98, w: 11.83, h: 0.5, align: "center", fontSize: 24, color: C.GRAYD });
 { const h = 3.85, w = h / ratio("hero_alpha.png"); s.addImage({ path: A("hero_alpha.png"), x: (13.333 - w) / 2, y: 2.62, w, h }); }
 T(s, [{ text: "Gabriel Mamane", options: { bold: true, color: C.WHITE } }, { text: "   ·   Grade ___", options: { color: C.GRAYD } }],
   { x: 0.75, y: 6.62, w: 11.83, h: 0.35, align: "center", fontSize: 15 });
-T(s, "Educational prototype. It measures SpO₂ and heart rate; it does not diagnose sleep apnea.", { x: 0.75, y: 6.98, w: 11.83, h: 0.28, align: "center", fontSize: 10.5, color: C.GRAY });
-notes(s, "Title", 15, "Good morning. My name is Gabriel Mamane. My project, Night Signal, asks how accurately a low-cost wearable can measure blood oxygen and heart rate, and whether software can flag drops in oxygen. It is not a test for sleep apnea.");
+T(s, "A student prototype. It measures oxygen and pulse. It can’t diagnose anything.", { x: 0.75, y: 6.98, w: 11.83, h: 0.28, align: "center", fontSize: 10.5, color: C.GRAY });
+notes(s, "Title", 15, "Hi, I'm Gabriel. My project is called Night Signal. I built a wearable that reads how much oxygen is in your blood, and I'm testing how accurate it really is.");
 
-/* ---------------- 2. PURPOSE & HYPOTHESIS ---------------- */
-s = slide(false); eyebrow(s, "Purpose and hypothesis"); title(s, "Is a low-cost oxygen wearable accurate?");
-card(s, 0.75, 2.1, 5.8, 2.65); card(s, 6.78, 2.1, 5.8, 2.65);
-bar(s, 1.1, 2.4, C.PINK); bar(s, 7.13, 2.4, C.BLUE);
-T(s, "Question", { x: 1.1, y: 2.55, w: 5.1, h: 0.35, fontSize: 15, bold: true, color: C.PINK });
-T(s, "How closely do SpO₂ and heart-rate readings from a MAX30102 + ESP32 wearable agree with a Health Canada-authorized fingertip pulse oximeter, and can software reliably flag oxygen desaturation events (≥ 3 points for ≥ 10 s)?",
-  { x: 1.1, y: 2.98, w: 5.1, h: 1.65, fontSize: 15, color: C.INK });
-T(s, "Hypothesis", { x: 7.13, y: 2.55, w: 5.1, h: 0.35, fontSize: 15, bold: true, color: C.BLUE });
-T(s, "If the wearable is worn correctly and only good-quality readings are used, its SpO₂ will agree with the reference within about ±3 percentage points (95% limits of agreement), because both measure red/infrared light absorption.",
-  { x: 7.13, y: 2.98, w: 5.1, h: 1.65, fontSize: 15, color: C.INK });
-[["Independent variables", "Measuring device (wearable vs reference); test condition (seated rest; optional breath-holds only if approved)", C.ORANGE],
- ["Dependent variables", "Device − reference difference (bias, 95% limits, mean error); desaturation events flagged; % valid signal", C.GREEN],
- ["Controls", "Same participant, finger, cuff tightness, room and lighting; paired readings every 2 min; same settings", C.GRAYL]].forEach((v, i) => {
-  const x = 0.75 + i * 4.0; card(s, x, 4.98, 3.83, 1.75); bar(s, x + 0.3, 5.22, v[2]);
-  T(s, v[0], { x: x + 0.3, y: 5.38, w: 3.3, h: 0.35, fontSize: 15.5, bold: true, color: C.INK });
-  T(s, v[1], { x: x + 0.3, y: 5.78, w: 3.3, h: 0.85, fontSize: 12.5, color: C.GRAY }); });
-notes(s, "Purpose & hypothesis", 45, "My question is how closely my wearable's oxygen and heart-rate readings agree with a Health Canada-authorized fingertip oximeter, and whether software can reliably flag oxygen desaturation events. My hypothesis is that, when it is worn properly and only good-quality readings are used, it will agree within about three percentage points, because both devices measure how blood absorbs red and infrared light. What I change is the measuring device and the test condition; what I measure is the difference between the two devices, the events flagged, and how much of the signal is valid.");
+/* ---------------- 2. WHY IT MATTERS ---------------- */
+s = slide(false); eyebrow(s, "Why it matters"); title(s, "Your blood carries oxygen. How much?");
+card(s, 0.75, 2.05, 11.83, 1.2);
+T(s, [{ text: "Think of red blood cells as buses. ", options: { bold: true, color: C.INK } }, { text: "SpO₂ is the percentage of seats filled with oxygen. A healthy person sitting still is usually at 95–100%.", options: { color: C.INK } }],
+  { x: 1.1, y: 2.3, w: 11.2, h: 0.8, fontSize: 19 });
+[["95–100%", "normal SpO₂ for a healthy person at rest", C.BLUE], ["Everywhere", "finger clips, smartwatches and fitness bands all claim to measure it", C.GREEN], ["How accurate?", "a cheap sensor can be fooled by moving, cold hands, even skin colour", C.PINK]].forEach((k, i) => {
+  const x = 0.75 + i * 4.0; card(s, x, 3.5, 3.83, 1.85);
+  T(s, k[0], { x: x + 0.3, y: 3.72, w: 3.3, h: 0.6, fontSize: 28, bold: true, color: k[2] });
+  T(s, k[1], { x: x + 0.3, y: 4.38, w: 3.3, h: 0.85, fontSize: 14, color: C.GRAY }); });
+T(s, "So I built my own oxygen sensor, and I’m testing how close it gets to a real one.", { x: 0.75, y: 5.75, w: 11.83, h: 0.5, fontSize: 21, bold: true, color: C.INK });
+notes(s, "Why it matters", 40, "Quick question: how does your body get oxygen to your muscles? Your red blood cells carry it, kind of like buses carrying passengers. SpO2 is the percentage of seats that are filled. When you're healthy and sitting still, it's usually 95 to 100 percent. You can measure it with a clip on your finger, and now even smartwatches claim to. But cheap sensors can be fooled, by moving, by cold hands, even by skin colour. So I built my own and I'm testing how close it gets to a real one.");
 
-/* ---------------- 3. BACKGROUND ---------------- */
-s = slide(false); eyebrow(s, "Scientific background"); title(s, "An oxygen dip is a clue, not a diagnosis.");
-bullets(s, [
-  "Pulse oximetry: red (660 nm) and infrared (880 nm) light shine through the fingertip. Oxygen-rich and oxygen-poor blood absorb them differently, giving SpO₂.",
-  "A desaturation is a short drop in SpO₂. Sleep studies count drops of 3% or more, alongside other signals.",
-  "Sleep apnea is diagnosed with a sleep study that also measures airflow, breathing effort and sleep. Oxygen alone cannot do this.",
-  "Not every oxygen drop is an apnea (movement, poor contact, other causes), and not every apnea causes a large drop.",
-], 0.75, 2.15, 7.3, 15, 0.18);
-card(s, 8.45, 2.1, 4.13, 2.75, C.BLACK);
-T(s, "936 million", { x: 8.75, y: 2.4, w: 3.6, h: 0.75, fontSize: 40, bold: true, color: C.WHITE });
-T(s, "adults worldwide are estimated to have obstructive sleep apnea, and most are undiagnosed (Benjafield et al., 2019).", { x: 8.75, y: 3.25, w: 3.6, h: 1.4, fontSize: 14, color: C.GRAYD });
-[["SpO₂", "can show oxygen dips", C.BLUE], ["Heart rate", "can show pulse changes", C.PINK], ["Not measured", "airflow · breathing effort · sleep stage", C.GRAY]].forEach((b, i) => {
-  const x = 0.75 + i * 4.0; card(s, x, 5.45, 3.83, 1.35);
-  T(s, b[0], { x: x + 0.3, y: 5.62, w: 3.3, h: 0.5, fontSize: 22, bold: true, color: b[2] });
-  T(s, b[1], { x: x + 0.3, y: 6.2, w: 3.3, h: 0.4, fontSize: 13, color: C.GRAY }); });
-notes(s, "Scientific background", 50, "A pulse oximeter shines red and infrared light through the fingertip; oxygen-rich and oxygen-poor blood absorb them differently, which gives the oxygen saturation, SpO2. A desaturation is a short drop in SpO2, and sleep studies count drops of three percent or more, but only together with other signals. Sleep apnea is diagnosed with a sleep study that measures airflow, breathing effort and sleep itself. My device measures only oxygen and heart rate, so it cannot tell an apnea from other causes of a dip, and it would miss apneas that cause little or no drop. That is why my project is about measurement accuracy and oxygen dips, not about diagnosing sleep apnea.");
+/* ---------------- 3. HOW IT WORKS (THE SCIENCE) ---------------- */
+s = slide(false, C.OFF); eyebrow(s, "The science"); title(s, "It works with light.");
+card(s, 0.75, 2.05, 5.3, 4.7, C.BLACK);
+{ const r = ratio("finger_black.jpg"), w = Math.min(5.0, 4.4 / r), h = w * r; s.addImage({ path: A("finger_black.jpg"), x: 0.75 + (5.3 - w) / 2, y: 2.05 + (4.7 - h) / 2, w, h }); }
+[["Two lights shine into your fingertip", "one red, one infrared (invisible to us)"],
+ ["Oxygen changes how blood soaks up light", "blood full of oxygen soaks up less red light than blood without it"],
+ ["The sensor compares the two", "that gives SpO₂; every heartbeat makes the signal pulse, which gives heart rate"]].forEach((st, i) => {
+  const y = 2.2 + i * 1.35;
+  s.addShape(p.ShapeType.ellipse, { x: 6.5, y, w: 0.55, h: 0.55, fill: { color: C.BLUE }, line: { type: "none" } });
+  T(s, String(i + 1), { x: 6.5, y, w: 0.55, h: 0.55, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.WHITE });
+  T(s, st[0], { x: 7.3, y: y - 0.02, w: 5.3, h: 0.4, fontSize: 18, bold: true, color: C.INK });
+  T(s, st[1], { x: 7.3, y: y + 0.42, w: 5.3, h: 0.7, fontSize: 14.5, color: C.GRAY }); });
+T(s, "It’s the same trick as the clip a nurse puts on your finger.", { x: 6.5, y: 6.25, w: 6.1, h: 0.4, fontSize: 15, bold: true, color: C.BLUE });
+notes(s, "How it works", 35, "So how can a sensor see oxygen? It shines two lights into your fingertip, a red one and an infrared one you can't see. Blood that's full of oxygen soaks up less red light than blood that isn't. The sensor compares the two lights and works out the SpO2. And every heartbeat makes the signal pulse, so it gets your heart rate too. It's the same trick as the clip a nurse puts on your finger.");
 
-/* ---------------- 4. DESIGN ---------------- */
-s = slide(true, null, "bg_glow_low.jpg"); eyebrow(s, "Design", { align: "center" }); title(s, "The wearable.", { align: "center", fontSize: 48, y: 0.9 });
+/* ---------------- 4. MY QUESTION ---------------- */
+s = slide(false); eyebrow(s, "My question"); title(s, "How close can a homemade sensor get?");
+card(s, 0.75, 2.05, 7.0, 2.45);
+bar(s, 1.1, 2.33, C.PINK); T(s, "Question", { x: 1.1, y: 2.47, w: 6.3, h: 0.35, fontSize: 15, bold: true, color: C.PINK });
+T(s, "How close do my wearable’s oxygen and pulse readings get to a real, Health Canada-authorized finger oximeter? And can it spot short oxygen dips?",
+  { x: 1.1, y: 2.88, w: 6.35, h: 1.5, fontSize: 17, color: C.INK });
+card(s, 7.95, 2.05, 4.63, 2.45);
+bar(s, 8.3, 2.33, C.BLUE); T(s, "My guess (hypothesis)", { x: 8.3, y: 2.47, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: C.BLUE });
+T(s, "If I wear it properly and only use good readings, 95% of them will be within 3 points of the real oximeter, because both use the same light trick.",
+  { x: 8.3, y: 2.88, w: 4.0, h: 1.55, fontSize: 15, color: C.INK });
+[["I change", "which device is measuring: mine or the real one", C.ORANGE], ["I measure", "the gap between them, the dips found, and % of good readings", C.GREEN], ["I keep the same", "person, finger, room, light and settings", C.GRAYL]].forEach((v, i) => {
+  const x = 0.75 + i * 4.0; card(s, x, 4.75, 3.83, 1.55); bar(s, x + 0.3, 4.98, v[2]);
+  T(s, v[0], { x: x + 0.3, y: 5.12, w: 3.3, h: 0.35, fontSize: 16, bold: true, color: C.INK });
+  T(s, v[1], { x: x + 0.3, y: 5.5, w: 3.3, h: 0.7, fontSize: 13.5, color: C.GRAY }); });
+T(s, "1 point = 1% on the oxygen scale: 97% vs 95% is a gap of 2 points.", { x: 0.75, y: 6.5, w: 11.83, h: 0.3, fontSize: 12.5, color: C.GRAY });
+notes(s, "My question", 40, "Here's my question: how close do my wearable's readings get to a real finger oximeter, one that's authorized by Health Canada? And can my software spot short oxygen dips? My guess is that if I wear it properly and only keep the good readings, 95 percent of them will be within 3 points of the real one. A point is just one percent on the oxygen scale. What I change is which device is measuring. What I measure is the gap between them. And I keep everything else the same: same person, same finger, same room.");
+
+/* ---------------- 5. WHAT I BUILT ---------------- */
+s = slide(true, null, "bg_glow_low.jpg"); eyebrow(s, "What I built", { align: "center" }); title(s, "The wearable.", { align: "center", fontSize: 48, y: 0.9 });
 { const h = 3.4, w = h / ratio("model_3d.gif"), x = (13.333 - w) / 2, y = 1.95;   // animated: recorded from the interactive 3D model
   s.addShape(p.ShapeType.roundRect, { x: x - 0.1, y: y - 0.1, w: w + 0.2, h: h + 0.2, rectRadius: 0.2, fill: { color: C.BLACK }, line: { color: C.LINED, width: 0.75 } });
   s.addImage({ path: A("model_3d.gif"), x, y, w, h });
-  caption(s, "Plays by itself: recorded from the interactive 3D model of a later version (v2), every part at real size", 1.5, 5.5, 10.33); }
-[["Prototype v1", "armband + plug-in wires"], ["Not built yet", "parts list ready"], ["MAX30102", "red + infrared finger sensor"], ["1 / second", "SpO₂ + heart rate"]].forEach((k, i) => {
+  caption(s, "My 3D model of a later, sealed version (it plays by itself). Version 1 uses the same sensors in an armband.", 1.5, 5.5, 10.33); }
+[[`≈ $${PER_WEARABLE}`, "of parts per wearable"], ["Finger + arm", "sensor on the finger, computer on the arm"], ["1 / second", "oxygen + pulse readings"], ["Plug-in wires", "only 4 pins to solder"]].forEach((k, i) => {
   const x = 0.75 + i * 2.45; T(s, k[0], { x, y: 6.0, w: 2.35, h: 0.45, fontSize: 22, bold: true, color: C.WHITE });
-  T(s, k[1], { x, y: 6.47, w: 2.35, h: 0.3, fontSize: 13, color: C.GRAYD }); });
+  T(s, k[1], { x, y: 6.47, w: 2.35, h: 0.3, fontSize: 12, color: C.GRAYD }); });
 qr(s, "qr_3d.png", LINKS.d3, 11.62, 5.95, 0.95); link(s, "Interactive 3D", LINKS.d3, 10.1, 6.25, 1.4, 13, "right");
-notes(s, "Design", 40, "This is the design. The first prototype keeps things simple: an ESP32 board in a running armband, a MAX30102 sensor in a velcro finger cuff, and a USB cable for power, with every wire plugged in. It reads oxygen and heart rate once per second. The 3D model shows a possible later version in a sealed case. The prototype has not been built yet; the parts list and build guide are ready.");
+notes(s, "What I built", 35, `This is what I built. A light sensor sits on your fingertip in a little velcro cuff, and wires run to a small computer, an ESP32, in an armband. It takes one reading every second. The parts cost about ${PER_WEARABLE} dollars per wearable, and almost everything just plugs together. The animation is my 3D model of a smaller, sealed version I'd like to build later.`);
 
-/* ---------------- 5. HOW IT WORKS ---------------- */
-s = slide(false); eyebrow(s, "How it works"); title(s, "From fingertip to data file.");
-const flow = [["01", "Finger sensor", "MAX30102 · red + infrared light"], ["02", "ESP32 on the arm", "computes SpO₂ and pulse once per second"], ["03", "Bluetooth or USB", "one line of data every second"], ["04", "App + analysis", "signal quality, desaturation events, agreement"]];
-flow.forEach((f, i) => { const x = 0.75 + i * 3.0; card(s, x, 2.1, 2.78, 1.55);
+/* ---------------- 6. FROM FINGER TO FILE ---------------- */
+s = slide(false); eyebrow(s, "How the data travels"); title(s, "From finger to file.");
+[["01", "Finger sensor", "red + infrared light"], ["02", "ESP32 on the arm", "works out oxygen + pulse every second"], ["03", "Bluetooth or USB", "sends one line of data per second"], ["04", "App + analysis", "charts, good-data checks, dips found"]].forEach((f, i) => {
+  const x = 0.75 + i * 3.0; card(s, x, 2.1, 2.78, 1.55);
   T(s, f[0], { x: x + 0.28, y: 2.3, w: 2.3, h: 0.3, fontSize: 13, bold: true, color: C.BLUE });
   T(s, f[1], { x: x + 0.28, y: 2.62, w: 2.3, h: 0.4, fontSize: 17, bold: true, color: C.INK });
   T(s, f[2], { x: x + 0.28, y: 3.03, w: 2.3, h: 0.55, fontSize: 12.5, color: C.GRAY }); });
-T(s, "A device check runs before every session (tested so far on a simulated device).", { x: 0.75, y: 4.0, w: 11.8, h: 0.4, fontSize: 17, bold: true, color: C.INK });
+T(s, "Before every test, it checks itself. It has to say READY.", { x: 0.75, y: 4.0, w: 11.8, h: 0.4, fontSize: 18, bold: true, color: C.INK });
 card(s, 0.75, 4.52, 7.0, 2.4, C.BLACK);
 s.addText([
-  { text: "$ python check_device.py --port /dev/pts/3   (simulated device)", options: { color: C.GRAYD, breakLine: true } },
+  { text: "$ python check_device.py   (simulated device)", options: { color: C.GRAYD, breakLine: true } },
   { text: "[PASS] Data arriving        1 reading/s", options: { color: C.GREEND, breakLine: true } },
   { text: "[PASS] Self-test            oxygen OK · motion OK", options: { color: C.GREEND, breakLine: true } },
   { text: "[PASS] Finger on sensor     100%", options: { color: C.GREEND, breakLine: true } },
   { text: "[PASS] Believable values    SpO2 97–98%, HR 60–64", options: { color: C.GREEND, breakLine: true } },
   { text: "RESULT: READY", options: { color: C.WHITE, bold: true } }],
   { isTextBox: true, x: 1.05, y: 4.72, w: 6.5, h: 2.1, margin: 0, fontFace: MONO, fontSize: 12.5, valign: "top", paraSpaceAfter: 3 });
-bullets(s, ["Firmware re-checks both sensors every 30 s.", "No finger: readings are marked invalid and excluded.", "A broken sensor gives “NOT READY” (checked with the simulated device).", "Real hardware has not been tested yet."], 8.15, 4.6, 4.45, 15, 0.16);
-notes(s, "How it works", 35, "The finger sensor's light readings go to the ESP32, which calculates oxygen and pulse once per second and sends each reading over Bluetooth or USB to my app and analysis code. Every session will start with a device check that must say READY. So far I have tested this check only on a simulated device, where it also correctly reported a broken sensor; it still has to be tested on the real hardware.");
-
-/* ---------------- 6. PROTOCOL ---------------- */
-s = slide(false); eyebrow(s, "Experimental protocol · planned"); title(s, "How I will test it.");
-[["Approvals first", "Ms. Ireland, the ethics committee and signed consent, before any data"],
- ["Accuracy sessions (main)", "seated; wearable on one finger, reference on the other; SpO₂ + heart rate every 2 min for 30 min; several sessions"],
- ["Signal-quality checks", "finger on, sensor-valid flag, believable range, movement excluded"],
- ["Overnight recordings (if approved)", "signal quality and desaturation events per valid hour; not verifiable overnight"],
- ["Breath-hold test (optional, if approved)", "awake and supervised; are induced dips flagged? Not a test of sleep apnea"]].forEach((st, i) => {
-  const y = 2.05 + i * 0.93; s.addShape(p.ShapeType.ellipse, { x: 0.75, y, w: 0.52, h: 0.52, fill: { color: i === 0 ? C.RED : C.BLUE }, line: { type: "none" } });
-  T(s, String(i + 1), { x: 0.75, y, w: 0.52, h: 0.52, align: "center", valign: "middle", fontSize: 17, bold: true, color: C.WHITE });
-  s.addText([{ text: st[0] + "   ", options: { bold: true, color: C.INK } }, { text: st[1], options: { color: C.GRAY } }],
-    { isTextBox: true, x: 1.5, y: y + 0.02, w: 6.95, h: 0.8, margin: 0, fontFace: F, fontSize: 14, valign: "top" }); });
-card(s, 8.75, 2.05, 3.83, 4.55);
-T(s, "Safety", { x: 9.05, y: 2.3, w: 3.3, h: 0.35, fontSize: 17, bold: true, color: C.RED });
-bullets(s, ["No testing on anyone, including me, before approval and consent", "Breath-holds only if approved: awake, seated, supervised, 20 s at most, never asleep", "Stop at any dizziness or discomfort", "Not a medical device; no diagnosis"], 9.05, 2.8, 3.3, 14, 0.18);
-notes(s, "Protocol", 50, "This is my planned protocol. Nothing will be tested on anyone, including me, until my teacher accepts this revised proposal, the ethics committee approves, and consent is signed. The main test is accuracy: seated at rest, I wear my device on one finger and the reference oximeter on the other hand, and I record both oxygen and heart rate every two minutes for thirty minutes, over several sessions. Every reading must pass signal-quality checks. If approved, overnight recordings will measure signal quality and desaturation events, but those events cannot be verified because the reference oximeter does not record overnight. An optional breath-hold test, only if approved, would check whether short, awake dips are flagged; it does not test sleep apnea.");
+bullets(s, ["No finger? Readings are marked bad and thrown out.", "A broken sensor makes it say NOT READY.", "So far I’ve only tested this on a simulated device."], 8.15, 4.6, 4.45, 15, 0.2);
+notes(s, "From finger to file", 30, "Here's how the data travels. The finger sensor sends its light readings to the ESP32, which works out oxygen and pulse every second and sends them over Bluetooth or USB to my app. Before every test, the device checks itself and has to say READY. If there's no finger, or a sensor is broken, it tells me. So far I've only tested that on a simulated device.");
 
 /* ---------------- 7. THE APP ---------------- */
 s = slide(false, C.OFF); eyebrow(s, "The app"); title(s, "The companion app.");
 const ph = phone(s, "app_tour.gif", 1.05, 2.05, 2.15); phone(s, "phone_live.png", 3.75, 2.05, 2.15);   // left phone plays a tour of the app
-caption(s, "App tour, plays by itself (demo data)", 0.7, 2.05 + ph + 0.15, 2.85); caption(s, "Live + device health (demo)", 3.55, 2.05 + ph + 0.15, 2.55);
-bullets(s, ["Night tab: oxygen chart, flagged desaturation events, events per hour of valid recording, and % valid signal.",
-  "Live tab connects to the wearable (USB or Bluetooth) and runs the device checks every second.",
-  "Saving a session gives the same CSV the analysis uses, so every number can be traced.",
-  "Everything shown so far is labelled demonstration data. Heart and breathing tabs are exploratory ideas."], 6.95, 2.15, 5.65, 15, 0.22);
+caption(s, "App tour, plays by itself", 0.7, 2.05 + ph + 0.15, 2.85); caption(s, "Live: connected to the wearable", 3.45, 2.05 + ph + 0.15, 2.75);
+bullets(s, ["Night: the oxygen line through the night, with every dip it found marked in red.",
+  "Live: connects to the wearable and shows readings every second.",
+  "Saves the same file my analysis uses, so every number can be checked.",
+  REAL ? "Charts now come from my real recordings." : "Everything you see here is practice (simulated) data, clearly labelled."], 6.95, 2.15, 5.65, 16, 0.24);
 qr(s, "qr_app.png", LINKS.app, 7.05, 5.6, 1.05);
 link(s, "Open the app", LINKS.app, 8.4, 5.78, 3, 16);
-T(s, "Scan to try it. A demo device is built in.", { x: 8.4, y: 6.18, w: 4.2, h: 0.3, fontSize: 12.5, color: C.GRAY });
-notes(s, "The app", 30, "This is my companion app. The Night tab shows the oxygen chart, the desaturation events it flagged, the event rate per hour of valid recording and how much of the signal was valid. The Live tab connects to the wearable and runs the device checks. Everything you see so far is clearly labelled demonstration data.");
+T(s, "Scan to try it. It has a demo device built in.", { x: 8.4, y: 6.18, w: 4.2, h: 0.3, fontSize: 12.5, color: C.GRAY });
+notes(s, "The app", 30, `This is my app. The Night screen shows the oxygen line through the night, with every dip marked in red. The Live screen connects to the wearable and shows readings every second. It saves the same file my analysis uses, so every number can be checked. ${REAL ? "These charts come from my real recordings." : "Right now everything you see is practice data, and it's labelled that way."} You can scan the code and try it.`);
 
-/* ---------------- 8. RESULTS TABLE ---------------- */
-s = slide(false); eyebrow(s, "Results · not yet collected"); title(s, "What will be measured."); tag(s, "No real data yet");
-table(s, [["Measure", "How it is calculated", "Demonstration (simulated)", "Real result"],
-  ["SpO₂ agreement", "device − reference, paired every 2 min: bias, 95% limits", "+0.07 (−1.47 to +1.61) points", "pending"],
-  ["Heart-rate agreement", "same pairing, in beats per minute", "−0.0 (−2.3 to +2.3) bpm", "pending"],
-  ["Valid signal", "finger on, sensor-valid, 70–100%, no movement", "98% (6.88 of 7.0 h)", "pending"],
-  ["Desaturation events", "≥ 3 points below a 120-s baseline for ≥ 10 s", "19 events", "pending"],
-  ["Desaturation event rate", "events ÷ hours of VALID recording", "2.8 per valid hour (19 ÷ 6.88 h)", "pending"],
-  ["Breath-hold dips flagged (if approved)", "flags within ±30 s of each logged hold", "not simulated", "pending"]],
-  { x: 0.75, y: 2.05, w: 11.83, colW: [2.75, 4.15, 3.33, 1.6], fontSize: 13, rowH: 0.52, softCols: [1] });
-card(s, 0.75, 5.95, 11.83, 0.95, "FFF4E5");
-T(s, [{ text: "Demonstration values come from simulated data. ", options: { bold: true, color: "B25000" } }, { text: "They only show that the analysis works; they are not findings. The simulated “reference” was made from the same invented data. The event rate is not an apnea–hypopnea index.", options: { color: C.INK } }],
-  { x: 1.05, y: 6.08, w: 11.3, h: 0.75, fontSize: 13 });
-notes(s, "Results table", 40, "These are the results I will collect. I have not collected any real data yet. The table shows each measure, how it is calculated, and a demonstration value from simulated data, which only proves that my analysis code runs; they are not findings. The event rate is the number of desaturation events divided by the hours of valid signal, not hours in bed, and it is not an apnea-hypopnea index. The last column will be filled in with real results before January eleventh.");
+/* ---------------- 8. HOW I'LL TEST IT ---------------- */
+s = slide(false); eyebrow(s, REAL ? "How I tested it" : "How I’ll test it"); title(s, REAL ? "How I tested it." : "How I’ll test it.");
+[["Permission first", "my teacher, the ethics committee and a signed consent form. Nothing before that, not even on me."],
+ ["Sit still for 30 minutes", "my wearable on one finger, the real oximeter on the other hand"],
+ ["Write both down every 2 minutes", "15 pairs per session, on several different days"],
+ ["Throw out bad readings", "4 automatic checks (next slide)"],
+ ["Optional, only if approved", "wear it at night; a few short breath-holds while sitting, to see if dips get spotted"]].forEach((st, i) => {
+  const y = 2.05 + i * 0.93; s.addShape(p.ShapeType.ellipse, { x: 0.75, y, w: 0.52, h: 0.52, fill: { color: i === 0 ? C.RED : i === 4 ? C.GRAYL : C.BLUE }, line: { type: "none" } });
+  T(s, String(i + 1), { x: 0.75, y, w: 0.52, h: 0.52, align: "center", valign: "middle", fontSize: 17, bold: true, color: C.WHITE });
+  T(s, st[0], { x: 1.5, y: y - 0.02, w: 6.95, h: 0.36, fontSize: 16, bold: true, color: C.INK });
+  T(s, st[1], { x: 1.5, y: y + 0.33, w: 6.95, h: 0.5, fontSize: 13.5, color: C.GRAY }); });
+card(s, 8.75, 2.05, 3.83, 4.55);
+T(s, "Safety", { x: 9.05, y: 2.3, w: 3.3, h: 0.35, fontSize: 18, bold: true, color: C.RED });
+bullets(s, ["Breath-holds: 20 seconds max, sitting down, an adult watching", "Stop right away if dizzy", "Never while asleep", "Not a medical device: no diagnosis"], 9.05, 2.85, 3.3, 14.5, 0.22);
+notes(s, "How I'll test it", 45, "Here's how I'll test it. First, permission: my teacher, the ethics committee and a signed consent form, and nothing happens before that, not even on me. Then I sit still for thirty minutes with my wearable on one finger and the real oximeter on the other hand, and I write down both readings every two minutes. That's fifteen pairs per session, over several days. Bad readings get thrown out automatically. If it's approved, I'll also wear it at night and try a few short breath-holds while sitting, twenty seconds at most, with an adult watching.");
 
-/* ---------------- 9. DEMONSTRATION CHARTS ---------------- */
-s = slide(false, C.OFF); eyebrow(s, "Results · demonstration"); title(s, "How the results will be shown."); tag(s, "Simulated data");
-chartCard(s, "oxygen.png", 0.75, 2.05, 7.2, 4.2); chartCard(s, "validation.png", 8.15, 2.05, 4.43, 4.2);
-caption(s, "Red bands = flagged desaturation events (simulated night)", 0.75, 6.42, 7.2);
-caption(s, "Bland–Altman agreement chart (simulated pairs)", 8.15, 6.42, 4.43);
-notes(s, "Demonstration charts", 30, "These two charts show how the results will be presented, using simulated data. On the left, the oxygen line with each flagged desaturation event as a red band. On the right, a Bland-Altman chart, the standard way to compare two measuring devices: each dot is a pair of readings, and the dashed lines show the range that ninety-five percent of differences fall in. With real data, that range is what tests my hypothesis.");
-
-/* ---------------- 10. SIGNAL QUALITY ---------------- */
-s = slide(false); eyebrow(s, "Method · signal quality"); title(s, "Only good readings count.");
-[["Finger on the sensor", "Infrared level shows a finger is present; otherwise the reading is excluded.", C.BLUE],
- ["Sensor confidence", "The sensor marks each SpO₂ reading valid or invalid; invalid ones are excluded.", C.GREEN],
- ["Believable range", "SpO₂ outside 70–100% is excluded as an error.", C.ORANGE],
- ["Movement", "5 s on each side of a sudden movement is excluded (motion distorts the light signal).", C.PINK]].forEach((k, i) => {
+/* ---------------- 9. GOOD READINGS ONLY ---------------- */
+s = slide(false); eyebrow(s, "Good readings only"); title(s, "Not every reading counts.");
+[["Finger on?", "If the sensor can’t see a finger, the reading is thrown out.", C.BLUE],
+ ["Sensor says OK?", "The sensor marks each reading good or bad.", C.GREEN],
+ ["Makes sense?", "Anything outside 70–100% is an error.", C.ORANGE],
+ ["Not moving?", "Moving fools the light, so 5 seconds around any jolt are skipped.", C.PINK]].forEach((k, i) => {
   const x = 0.75 + (i % 2) * 6.02, y = 2.05 + Math.floor(i / 2) * 1.62; card(s, x, y, 5.81, 1.45); bar(s, x + 0.3, y + 0.25, k[2]);
-  T(s, k[0], { x: x + 0.3, y: y + 0.4, w: 5.2, h: 0.4, fontSize: 16.5, bold: true, color: C.INK });
-  T(s, k[1], { x: x + 0.3, y: y + 0.82, w: 5.2, h: 0.55, fontSize: 13, color: C.GRAY }); });
+  T(s, k[0], { x: x + 0.3, y: y + 0.4, w: 5.2, h: 0.4, fontSize: 18, bold: true, color: C.INK });
+  T(s, k[1], { x: x + 0.3, y: y + 0.84, w: 5.2, h: 0.5, fontSize: 14, color: C.GRAY }); });
 card(s, 0.75, 5.4, 11.83, 1.4, C.BLACK);
-T(s, [{ text: "Desaturation event rate  =  ", options: { color: C.WHITE, bold: true } }, { text: "flagged events  ÷  hours of valid signal", options: { color: C.BLUED, bold: true } }],
-  { x: 1.1, y: 5.58, w: 11.2, h: 0.5, fontSize: 21 });
-T(s, "Not hours in bed and not sleep time (the device cannot measure sleep). An event may never span a gap in the valid data. Each report states the % of valid signal.",
-  { x: 1.1, y: 6.15, w: 11.2, h: 0.55, fontSize: 13, color: C.GRAYD });
-notes(s, "Signal quality", 35, "Only good readings count. A reading is used only if a finger is on the sensor, the sensor marks it valid, it is in a believable range, and there was no sudden movement within five seconds. The event rate is the number of flagged events divided by the hours of valid signal. It is not per hour of sleep, because my device cannot measure sleep, and every report states how much of the signal was valid.");
+T(s, [{ text: "Dips per hour  =  ", options: { color: C.WHITE, bold: true } }, { text: "dips found  ÷  hours of GOOD data", options: { color: C.BLUED, bold: true } }],
+  { x: 1.1, y: 5.58, w: 11.2, h: 0.5, fontSize: 22 });
+T(s, "Not hours in bed: if the sensor slipped off for an hour, that hour doesn’t count. A dip = oxygen at least 3 points lower for at least 10 seconds.",
+  { x: 1.1, y: 6.15, w: 11.2, h: 0.55, fontSize: 13.5, color: C.GRAYD });
+notes(s, "Good readings only", 35, "Not every reading counts. Each one has to pass four checks: is a finger on the sensor, does the sensor say the reading is OK, does the number make sense, and was I sitting still? If not, it's thrown out. Then, to count oxygen dips fairly, I divide by the hours of good data, not hours in bed. If the sensor slipped off for an hour, that hour shouldn't count.");
 
-/* ---------------- 11. ANALYSIS: INTERPRETATION ---------------- */
-s = slide(true, null, "bg_glow_corner.jpg"); eyebrow(s, "Main analysis · plan"); title(s, "How I will interpret the results.");
-[["Agreement", "If 95% of SpO₂ differences fall within ±3 points of the reference at rest, the hypothesis is supported for these conditions. The reference itself is typically about ±2 points.", C.BLUED],
- ["Desaturation events", "A flagged event means an oxygen dip, not an apnea. Overnight events cannot be checked, because the reference cannot record overnight.", C.GREEND],
- ["Breath-hold test (if approved)", "Shows whether awake, induced dips are flagged at the logged times. It does not show that sleep apnea can be detected during sleep.", C.ORANGED],
- ["What would go against it", "Limits wider than ±3 points, a consistent bias, a low % of valid signal, or logged dips that are missed.", C.PINKD]].forEach((k, i) => {
-  const x = 0.75 + (i % 2) * 6.02, y = 2.05 + Math.floor(i / 2) * 2.4; card(s, x, y, 5.81, 2.2);
-  T(s, k[0], { x: x + 0.35, y: y + 0.28, w: 5.1, h: 0.45, fontSize: 19, bold: true, color: k[2] });
-  T(s, k[1], { x: x + 0.35, y: y + 0.82, w: 5.1, h: 1.3, fontSize: 14, color: C.GRAYL }); });
-notes(s, "Analysis: interpretation", 45, "This is how I will interpret the results. If ninety-five percent of the oxygen differences fall within three points of the reference at rest, my hypothesis is supported for those conditions, keeping in mind that the reference is itself typically accurate to about two points. A flagged event means an oxygen dip, not an apnea, and overnight events cannot be checked because the reference does not record overnight. The breath-hold test, if approved, shows only whether awake dips are flagged. Wider limits, a consistent bias, too little valid signal, or missed dips would count against my hypothesis.");
+/* ---------------- 10. A DIP IS A CLUE ---------------- */
+s = slide(false); eyebrow(s, "What a dip means"); title(s, "An oxygen dip is a clue, not a diagnosis.");
+bullets(s, ["Sleep apnea: your breathing stops again and again while you sleep.",
+  "Doctors diagnose it in a sleep lab, with sensors on your nose, chest and head.",
+  "My device only sees oxygen and pulse. A dip can come from moving or a loose sensor, and some apneas cause no dip at all.",
+  "So my project never says whether someone has sleep apnea."], 0.75, 2.15, 7.3, 16, 0.22);
+card(s, 8.45, 2.1, 4.13, 2.75, C.BLACK);
+T(s, "936 million", { x: 8.75, y: 2.4, w: 3.6, h: 0.75, fontSize: 40, bold: true, color: C.WHITE });
+T(s, "adults worldwide are estimated to have sleep apnea, and most don’t know it (Benjafield et al., 2019). That’s why it matters not to over-claim.", { x: 8.75, y: 3.25, w: 3.6, h: 1.5, fontSize: 13.5, color: C.GRAYD });
+[["Oxygen", "my device sees it ✓", C.BLUE], ["Pulse", "my device sees it ✓", C.PINK], ["Breathing + sleep", "my device can’t see them ✗", C.GRAY]].forEach((b, i) => {
+  const x = 0.75 + i * 4.0; card(s, x, 5.45, 3.83, 1.35);
+  T(s, b[0], { x: x + 0.3, y: 5.62, w: 3.3, h: 0.5, fontSize: 22, bold: true, color: b[2] });
+  T(s, b[1], { x: x + 0.3, y: 6.2, w: 3.3, h: 0.4, fontSize: 14, color: C.GRAY }); });
+notes(s, "A dip is a clue", 35, "Now, an important point. Sleep apnea is when your breathing stops again and again while you sleep. Doctors diagnose it in a sleep lab with sensors on your nose, chest and head. My device only sees oxygen and pulse. A dip could just be me moving, and some apneas don't cause a dip at all. So a dip is a clue, not a diagnosis, and my project never says whether someone has sleep apnea.");
 
-/* ---------------- 12. ANALYSIS: SOURCES OF ERROR ---------------- */
-s = slide(true, null, "bg_glow_corner.jpg"); eyebrow(s, "Main analysis"); title(s, "Sources of error and limitations.");
-T(s, "Measurement", { x: 0.75, y: 2.05, w: 5.6, h: 0.4, fontSize: 19, bold: true, color: C.BLUED });
-bullets(s, ["Movement, finger pressure, cold hands and room light distort the light signal", "Pulse oximeters can be less accurate on darker skin (Sjoding et al., 2020)", "The reference oximeter is typically accurate to about ±2 points", "4-second averaging can smooth very short dips"], 0.75, 2.6, 5.7, 14.5, 0.14, C.GRAYL);
-T(s, "Method", { x: 6.77, y: 2.05, w: 5.6, h: 0.4, fontSize: 19, bold: true, color: C.PINKD });
-bullets(s, ["Oxygen and heart rate only: no airflow, breathing effort or sleep staging, so apnea cannot be identified", "Awake rest is not the same as sleep; breath-holds are not apneas", "One participant: results cannot be generalized", "The reference cannot record overnight, so night events are unverified"], 6.77, 2.6, 5.8, 14.5, 0.14, C.GRAYL);
+/* ---------------- 11. WHAT I'LL MEASURE / WHAT I MEASURED ---------------- */
+s = slide(false); eyebrow(s, REAL ? "Results" : "Results · not collected yet"); title(s, REAL ? "What I measured." : "What I’ll measure.");
+tag(s, REAL ? "Real recordings" : "Practice data");
+{ const v = SP ? [
+    ["Average gap", "does mine read high or low on average?", `${pts(SP.bias)} points`],
+    ["95% range", "how far apart the two usually are", `${pts(SP.loa_low)} to ${pts(SP.loa_high)} points`],
+    ["Heart-rate gap", "the same thing, for pulse", HR ? `${pts(HR.loa_low)} to ${pts(HR.loa_high)} bpm` : "not measured"],
+    ["Good data", "% of readings that passed the 4 checks", NI ? `${NI.valid_pct.toFixed(0)}% (${NI.valid_hours.toFixed(1)} of ${NI.total_hours.toFixed(1)} h)` : "see sessions"],
+    ["Oxygen dips", "dips per hour of good data (not a diagnosis)", NI ? `${NI.rate.toFixed(1)} per hour (${NI.events} dips)` : "no night recordings"]] : [];
+  const head = REAL ? ["What", "In plain words", "My result"] : ["What", "In plain words", "Practice data", "Real result"];
+  table(s, [head].concat(v.map((r) => REAL ? r : r.concat(["coming"]))),
+    { x: 0.75, y: 2.05, w: 11.83, colW: REAL ? [2.6, 5.6, 3.63] : [2.4, 5.0, 2.93, 1.5], fontSize: 14, rowH: 0.56, softCols: [1] }); }
+card(s, 0.75, 5.75, 11.83, 1.0, REAL ? C.CARD : "FFF4E5");
+T(s, REAL ? [{ text: `From ${SP.pairs} pairs of readings in ${SP.sessions} sessions. `, options: { bold: true, color: C.INK } }, { text: "The dip count is not a sleep-apnea score: it only counts oxygen dips.", options: { color: C.INK } }]
+          : [{ text: "These numbers come from fake (simulated) data. ", options: { bold: true, color: "B25000" } }, { text: "They only prove my code works. The real numbers come after testing. The dip count is not a sleep-apnea score.", options: { color: C.INK } }],
+  { x: 1.05, y: 5.92, w: 11.3, h: 0.7, fontSize: 14 });
+notes(s, "What I'll measure", 40, REAL
+  ? `Here's what I measured, from ${SP.pairs} pairs of readings over ${SP.sessions} sessions. On average my wearable read ${pts(SP.bias)} points compared with the real oximeter, and 95 percent of the gaps were between ${pts(SP.loa_low)} and ${pts(SP.loa_high)} points.${NI ? ` At night, ${NI.valid_pct.toFixed(0)} percent of the data was good, and it found ${NI.rate.toFixed(1)} dips per hour of good data, which is not a sleep-apnea score.` : ""}`
+  : "This is what I'll measure. The average gap tells me if my wearable reads high or low. The 95 percent range tells me how far apart the two usually are. I'll also check heart rate, how much of the data is good, and how many oxygen dips it finds per hour of good data. The numbers you see now are from fake, simulated data. They only prove my code works. The real ones come after testing.");
+
+/* ---------------- 12. AM I RIGHT? ---------------- */
+s = slide(false, C.OFF); eyebrow(s, REAL ? "Results" : "Results · how they’ll look"); title(s, REAL ? "Was I right?" : "How I’ll know if I’m right.");
+tag(s, REAL ? "Real recordings" : "Practice data");
+chartCard(s, "validation.png", 0.75, 2.05, 5.6, 4.15); chartCard(s, "oxygen.png", 6.55, 2.05, 6.03, 4.15);
+caption(s, "Each dot = one pair of readings. Green band = within 3 points.", 0.75, 6.28, 5.6);
+caption(s, NI ? "Oxygen through the night. Red stripes = dips found." : "Oxygen through the night (no real night recordings).", 6.55, 6.28, 6.03);
+T(s, REAL ? (SP.within3 ? `95% of the gaps were between ${pts(SP.loa_low)} and ${pts(SP.loa_high)} points: inside ±3, so my guess held up, for sitting still.`
+                        : `95% of the gaps were between ${pts(SP.loa_low)} and ${pts(SP.loa_high)} points: wider than ±3, so my guess did not hold up.`)
+          : "I’m right if 95% of the dots land inside the green band. With practice data they do, but that proves nothing yet.",
+  { x: 0.75, y: 6.65, w: 11.83, h: 0.4, fontSize: 15, bold: true, color: C.INK });
+notes(s, "Am I right?", 35, REAL
+  ? `Here's how I check my guess. Each dot is one pair of readings, and the green band is plus or minus three points. ${SP.within3 ? "Ninety-five percent of the gaps fell inside the band, so my guess held up, at least for sitting still." : "Ninety-five percent of the gaps did not fit inside the band, so my guess did not hold up."} On the right is the oxygen line through a night, with each dip marked in red.`
+  : "Here's how I'll know if I'm right. In this chart, each dot is one pair of readings taken at the same moment, and the green band is plus or minus three points. If 95 percent of the dots land inside the band, my guess passes. With practice data they do, but that proves nothing yet. On the right is the oxygen line through a night, with each dip in red.");
+
+/* ---------------- 13. WHAT COULD GO WRONG ---------------- */
+s = slide(true, null, "bg_glow_corner.jpg"); eyebrow(s, "Limits"); title(s, "What could go wrong.");
+T(s, "Things that fool the sensor", { x: 0.75, y: 2.05, w: 5.6, h: 0.4, fontSize: 19, bold: true, color: C.BLUED });
+bullets(s, ["Moving, a cuff that’s too tight, cold hands, room light", "Oximeters can read too high on darker skin (Sjoding et al., 2020)", "Even the real oximeter is only about ±2 points accurate"], 0.75, 2.6, 5.7, 15, 0.18, C.GRAYL);
+T(s, "Limits of my test", { x: 6.77, y: 2.05, w: 5.6, h: 0.4, fontSize: 19, bold: true, color: C.PINKD });
+bullets(s, ["Only one person: me", "Sitting awake isn’t the same as sleeping", "Holding your breath isn’t sleep apnea", "Nobody checks the overnight dips"], 6.77, 2.6, 5.8, 15, 0.18, C.GRAYL);
 card(s, 0.75, 5.45, 11.83, 1.3);
-s.addText([{ text: "Engineering estimate (to be measured).  ", options: { bold: true, color: C.ORANGED } }, { text: "Bluetooth draws roughly 100 mA, so a 500 mAh battery would last only about 4–5 hours. That is why prototype v1 is planned to run on USB power.", options: { color: C.WHITE } }],
+s.addText([{ text: "Estimate, still to measure:  ", options: { bold: true, color: C.ORANGED } }, { text: "Bluetooth uses a lot of power, so a small battery might last only 4–5 hours. That’s why version 1 plugs into a phone charger.", options: { color: C.WHITE } }],
   { isTextBox: true, x: 1.1, y: 5.65, w: 11.15, h: 0.95, margin: 0, fontFace: F, fontSize: 15, valign: "top" });
-notes(s, "Sources of error", 40, "Sources of error in measurement: movement, finger pressure, cold hands and room light can distort the light signal; research has shown pulse oximeters can be less accurate on darker skin; and the reference is typically accurate to only about two points. In the method: my device measures only oxygen and heart rate, so it cannot identify apnea; sitting awake is not the same as sleep, and a breath-hold is not an apnea; there is only one participant; and overnight events cannot be verified. I also estimated that a small battery would last only four to five hours, which is why the first prototype is planned to use USB power; I still have to measure that.");
+notes(s, "What could go wrong", 40, "What could go wrong? Lots of things can fool the sensor: moving, a cuff that's too tight, cold hands, even room light. Research has found that oximeters can read too high on darker skin. And even the real oximeter is only accurate to about two points. My test has limits too: there's only one person, me; sitting awake isn't sleeping; holding your breath isn't sleep apnea; and nobody can check the dips at night.");
 
-/* ---------------- 13. STATUS ---------------- */
-s = slide(false); eyebrow(s, "Project status"); title(s, "What is done, and what is planned.");
-card(s, 0.75, 2.05, 5.81, 4.7); card(s, 6.77, 2.05, 5.81, 4.7);
-T(s, "Done", { x: 1.1, y: 2.28, w: 5.1, h: 0.4, fontSize: 19, bold: true, color: C.GREEN });
-bullets(s, ["Design, parts list and build guide", "Firmware written (not yet run on hardware)", "Analysis software and simulator, tested on simulated data", "App and 3D model", "Scope revised with Ms. Ireland (Oct 9); revised proposal and ethics package drafted"], 1.1, 2.8, 5.2, 13.5, 0.14);
-T(s, "Planned or pending", { x: 7.12, y: 2.28, w: 5.1, h: 0.4, fontSize: 19, bold: true, color: C.ORANGE });
-bullets(s, ["Ms. Ireland’s review of the revised proposal", "Ethics approval and signed consent", "Build and check the prototype", "Accuracy sessions against the reference", "Overnight recordings and optional breath-hold test (if approved)", "Real results and analysis (by January 11)"], 7.12, 2.8, 5.2, 13.5, 0.14);
-notes(s, "Status", 35, "To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements.");
-
-/* ---------------- 13b. THEN VS NOW ---------------- */
-s = slide(false); eyebrow(s, "Project history · Sept 10 → Nov 29"); title(s, "How the project changed.");
-table(s, [["", "First version (Sept – early Oct)", "Now (Nov 29)"],
-  ["Question", "Can a cheap wearable catch sleep apnea and score it (AHI)?", "How accurately does it measure SpO₂ and heart rate, and can it flag oxygen dips?"],
-  ["Events", "“Apnea events”, AHI score, Normal / Mild / Moderate / Severe", "Flagged desaturation events ÷ hours of valid signal; not an AHI, no diagnosis"],
-  ["Results", "Simulated numbers shown as findings: ± 0.56 %, “Supported. So far.”", "Labelled demonstration data; real results pending; “No conclusion yet.”"],
-  ["Signal quality", "Sensor-valid + range only; divided by total time, gaps included", "Adds finger + movement checks; divided by valid time only; % valid reported"],
-  ["Breath-holds", "Used to validate apnea detection", "Optional, only if approved; checks dip flagging only"],
-  ["Approvals", "Human-subject form ticked; ethics package drafted", "Scope agreed with Ms. Ireland (Oct 9); no test before ethics approval + consent"],
-  ["Build", "Parts list from listings, not checked", "Parts rechecked, firmware compile-checked, every connection and fit checked"]],
-  { x: 0.75, y: 1.85, w: 11.83, colW: [1.85, 4.7, 5.28], fontSize: 11.5, rowH: 0.5, softCols: [1] });
+/* ---------------- 14. HOW THE PROJECT CHANGED ---------------- */
+s = slide(false); eyebrow(s, "Project history · Sept → now"); title(s, "How the project changed.");
+table(s, [["", "My first version (September)", "Now"],
+  ["The question", "Can a cheap wearable catch sleep apnea?", "How accurate is it, and can it spot oxygen dips?"],
+  ["What it counted", "“Apnea events” and a sleep-apnea score", "Oxygen dips per hour of good data, with no diagnosis"],
+  ["Results", "Fake numbers shown as if they were real", "Fake numbers clearly labelled; real ones after testing"],
+  ["Good data", "Only 2 checks; bad stretches still counted", "4 checks; only good data counts"],
+  ["Breath-holds", "Said to prove it finds apnea", "Optional; only checks whether dips get spotted"],
+  ["Permission", "Ethics form drafted", "Teacher agreed Oct 9; nothing tested before approval"],
+  ["Parts", "List not checked", "Rechecked, code compiles, every piece fits"]],
+  { x: 0.75, y: 1.85, w: 11.83, colW: [2.0, 4.65, 5.18], fontSize: 13, rowH: 0.5, softCols: [1] });
 card(s, 0.75, 6.42, 11.83, 0.52, "FFF4E5");
-T(s, [{ text: "Why it changed: ", options: { bold: true, color: "B25000" } }, { text: "my teacher asked how I would tell an oxygen drop from an actual apnea. With oxygen and heart rate alone, I can’t.", options: { color: C.INK } }],
-  { x: 1.05, y: 6.53, w: 11.3, h: 0.32, fontSize: 12.5 });
-notes(s, "How the project changed", 30, "My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place.");
+T(s, [{ text: "Why it changed: ", options: { bold: true, color: "B25000" } }, { text: "my teacher asked how I’d tell an oxygen dip from a real apnea. With just oxygen and pulse, I can’t.", options: { color: C.INK } }],
+  { x: 1.05, y: 6.53, w: 11.3, h: 0.32, fontSize: 13 });
+notes(s, "How the project changed", 30, "My project changed a lot. In September, I said my wearable could catch sleep apnea, and I showed fake numbers as if they were real results. Then my teacher asked a great question: how would I tell an oxygen dip from a real apnea? Honestly, with just oxygen and pulse, I can't. So now I test how accurate the wearable is and count oxygen dips, and every fake number is labelled.");
 
-/* ---------------- 14. CONCLUSION ---------------- */
-s = slide(true, null, "bg_glow_low.jpg"); eyebrow(s, "Conclusion"); title(s, "No conclusion yet.", { fontSize: 54, h: 1.1 });
-T(s, "No real data has been collected, so the hypothesis has not been tested. This slide will be written after the accuracy sessions.",
+/* ---------------- 15. WHERE I AM NOW ---------------- */
+s = slide(false); eyebrow(s, "Where I am now"); title(s, REAL ? "What’s done." : "What’s done, and what’s next.");
+card(s, 0.75, 2.05, 5.81, 4.7); card(s, 6.77, 2.05, 5.81, 4.7);
+T(s, "Done ✓", { x: 1.1, y: 2.28, w: 5.1, h: 0.4, fontSize: 20, bold: true, color: C.GREEN });
+bullets(s, (REAL ? ["Designed it, and built the 3D model", "Wrote the code and the app", "Got approval and signed consent", `Tested it: ${SP.pairs} pairs in ${SP.sessions} sessions`, "Analysed the results"]
+                 : ["Designed it, and built the 3D model", "Wrote the code (it compiles for the real board)", "Built the app and the analysis", "Checked every part and how they fit", "Teacher agreed to the new plan (Oct 9)"]), 1.1, 2.85, 5.2, 15, 0.2);
+T(s, "Next →", { x: 7.12, y: 2.28, w: 5.1, h: 0.4, fontSize: 20, bold: true, color: C.ORANGE });
+bullets(s, (REAL ? ["Test more people (with permission)", "Compare with a hospital-grade oximeter", "Build the smaller sealed version"]
+                 : ["Teacher’s OK on the revised proposal", "Ethics approval + signed consent", "Build it and pass the self-check", "Accuracy tests on several days", "Real results by January 11"]), 7.12, 2.85, 5.2, 15, 0.2);
+notes(s, "Where I am now", 25, REAL ? "Here's where I am. The design, code and app are done, I got approval, and I've tested it and analysed the results. Next, I'd like to test more people, compare it with a hospital-grade oximeter, and build the smaller version."
+  : "Here's where I am. The design, the code, the app and the parts check are done, and my teacher agreed to the new plan. Next: the approvals, building it, testing it over several days, and having real results by January eleventh.");
+
+/* ---------------- 16. CONCLUSION ---------------- */
+s = slide(true, null, "bg_glow_low.jpg"); eyebrow(s, "Conclusion"); title(s, REAL ? "What I found." : "No conclusion yet.", { fontSize: 54, h: 1.1 });
+T(s, REAL ? `Sitting still, 95% of my wearable’s readings were within ${pts(SP.loa_low)} to ${pts(SP.loa_high)} points of the real oximeter. ${SP.within3 ? "My hypothesis was supported, for sitting still." : "My hypothesis was not supported."}`
+          : "I haven’t tested it on a real person yet, so I don’t know if my guess is right.",
   { x: 0.75, y: 2.15, w: 11.8, h: 0.8, fontSize: 19, color: C.GRAYL });
-T(s, "What this project will be able to show", { x: 0.75, y: 3.2, w: 7.6, h: 0.4, fontSize: 17, bold: true, color: C.WHITE });
-bullets(s, ["How closely the wearable agrees with a reference oximeter at rest", "How much of a recording gives a valid signal", "Whether flagged desaturation events match logged dips (if approved)"], 0.75, 3.7, 7.5, 14.5, 0.12, C.GRAYL);
-T(s, "What it cannot show", { x: 0.75, y: 5.05, w: 7.6, h: 0.4, fontSize: 17, bold: true, color: C.WHITE });
-bullets(s, ["Whether anyone has, or does not have, sleep apnea"], 0.75, 5.55, 7.5, 14.5, 0.12, C.GRAYL);
+T(s, REAL ? "What this shows" : "What I’ll be able to say", { x: 0.75, y: 3.2, w: 7.6, h: 0.4, fontSize: 17, bold: true, color: C.WHITE });
+bullets(s, ["How close a homemade sensor gets to a real oximeter, sitting still", "How much of the data is good", "Whether it spots dips at the right times (if approved)"], 0.75, 3.7, 7.5, 15, 0.12, C.GRAYL);
+T(s, "What it can’t say", { x: 0.75, y: 5.05, w: 7.6, h: 0.4, fontSize: 17, bold: true, color: C.WHITE });
+bullets(s, ["Whether anyone has, or doesn’t have, sleep apnea"], 0.75, 5.55, 7.5, 15, 0.12, C.GRAYL);
 qr(s, "qr_app.png", LINKS.app, 8.95, 3.4, 1.45); qr(s, "qr_3d.png", LINKS.d3, 10.98, 3.4, 1.45);
 T(s, "App", { x: 8.95, y: 5.0, w: 1.45, h: 0.3, align: "center", fontSize: 13, color: C.GRAYD });
 T(s, "3D model", { x: 10.98, y: 5.0, w: 1.45, h: 0.3, align: "center", fontSize: 13, color: C.GRAYD });
-T(s, "Thank you. Questions?", { x: 0.75, y: 6.3, w: 11.8, h: 0.6, fontSize: 28, bold: true, color: C.WHITE });
-notes(s, "Conclusion", 30, "I do not have a conclusion yet, because no real data has been collected. After the accuracy sessions, this project will show how closely the wearable agrees with a reference oximeter at rest, how much of a recording gives a valid signal, and, if approved, whether flagged dips match logged ones. It cannot show whether anyone has sleep apnea. Thank you; I am happy to take questions.");
+T(s, "Thanks! Questions?", { x: 0.75, y: 6.3, w: 11.8, h: 0.6, fontSize: 28, bold: true, color: C.WHITE });
+notes(s, "Conclusion", 25, REAL
+  ? `So what did I find? Sitting still, 95 percent of my wearable's readings were within ${pts(SP.loa_low)} to ${pts(SP.loa_high)} points of the real oximeter, so ${SP.within3 ? "my hypothesis was supported, at least for sitting still" : "my hypothesis was not supported"}. What it can't tell you is whether anyone has sleep apnea. Thanks for listening! Any questions?`
+  : "So, no conclusion yet, because I haven't tested it on a real person. When I do, I'll be able to say how close a homemade sensor gets to a real one and how much of the data is good. What it will never tell you is whether someone has sleep apnea. Thanks for listening! Any questions?");
 
 /* ================= APPENDIX (in slides, not presented) ================= */
 const atitle = (s, t) => title(s, t, { fontSize: 30, h: 0.7 });

@@ -1,0 +1,28 @@
+{
+ "mode": "demo",
+ "updated": "2026-12-01",
+ "spo2": {
+  "bias": 0.07,
+  "loa_low": -1.47,
+  "loa_high": 1.61,
+  "mae": 0.57,
+  "pairs": 210,
+  "sessions": 1,
+  "within3": true
+ },
+ "hr": {
+  "pairs": 210,
+  "bias": -0.0,
+  "loa_low": -2.28,
+  "loa_high": 2.27,
+  "mae": 0.86
+ },
+ "nights": {
+  "nights": 1,
+  "events": 19,
+  "valid_hours": 6.88,
+  "total_hours": 7.0,
+  "valid_pct": 98.31,
+  "rate": 2.76
+ }
+}

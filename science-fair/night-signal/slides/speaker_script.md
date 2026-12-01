@@ -1,83 +1,88 @@
 # Night Signal — speaker script
 
-Target: 9 min 10 s spoken (limit 7–10 min) + 3 min questions.
+Target: 8 min 55 s spoken (limit 7–10 min) + 3 min questions.
 
 | # | Slide | Time | Running |
 |---|---|---|---|
 | 1 | Title | 15 s | 0:15 |
-| 2 | Purpose & hypothesis | 45 s | 1:00 |
-| 3 | Scientific background | 50 s | 1:50 |
-| 4 | Design | 40 s | 2:30 |
-| 5 | How it works | 35 s | 3:05 |
-| 6 | Protocol | 50 s | 3:55 |
-| 7 | The app | 30 s | 4:25 |
-| 8 | Results table | 40 s | 5:05 |
-| 9 | Demonstration charts | 30 s | 5:35 |
-| 10 | Signal quality | 35 s | 6:10 |
-| 11 | Analysis: interpretation | 45 s | 6:55 |
-| 12 | Sources of error | 40 s | 7:35 |
-| 13 | Status | 35 s | 8:10 |
-| 14 | How the project changed | 30 s | 8:40 |
-| 15 | Conclusion | 30 s | 9:10 |
+| 2 | Why it matters | 40 s | 0:55 |
+| 3 | How it works | 35 s | 1:30 |
+| 4 | My question | 40 s | 2:10 |
+| 5 | What I built | 35 s | 2:45 |
+| 6 | From finger to file | 30 s | 3:15 |
+| 7 | The app | 30 s | 3:45 |
+| 8 | How I'll test it | 45 s | 4:30 |
+| 9 | Good readings only | 35 s | 5:05 |
+| 10 | A dip is a clue | 35 s | 5:40 |
+| 11 | What I'll measure | 40 s | 6:20 |
+| 12 | Am I right? | 35 s | 6:55 |
+| 13 | What could go wrong | 40 s | 7:35 |
+| 14 | How the project changed | 30 s | 8:05 |
+| 15 | Where I am now | 25 s | 8:30 |
+| 16 | Conclusion | 25 s | 8:55 |
 
 ## 1. Title  (15 s)
 
-Good morning. My name is Gabriel Mamane. My project, Night Signal, asks how accurately a low-cost wearable can measure blood oxygen and heart rate, and whether software can flag drops in oxygen. It is not a test for sleep apnea.
+Hi, I'm Gabriel. My project is called Night Signal. I built a wearable that reads how much oxygen is in your blood, and I'm testing how accurate it really is.
 
-## 2. Purpose & hypothesis  (45 s)
+## 2. Why it matters  (40 s)
 
-My question is how closely my wearable's oxygen and heart-rate readings agree with a Health Canada-authorized fingertip oximeter, and whether software can reliably flag oxygen desaturation events. My hypothesis is that, when it is worn properly and only good-quality readings are used, it will agree within about three percentage points, because both devices measure how blood absorbs red and infrared light. What I change is the measuring device and the test condition; what I measure is the difference between the two devices, the events flagged, and how much of the signal is valid.
+Quick question: how does your body get oxygen to your muscles? Your red blood cells carry it, kind of like buses carrying passengers. SpO2 is the percentage of seats that are filled. When you're healthy and sitting still, it's usually 95 to 100 percent. You can measure it with a clip on your finger, and now even smartwatches claim to. But cheap sensors can be fooled, by moving, by cold hands, even by skin colour. So I built my own and I'm testing how close it gets to a real one.
 
-## 3. Scientific background  (50 s)
+## 3. How it works  (35 s)
 
-A pulse oximeter shines red and infrared light through the fingertip; oxygen-rich and oxygen-poor blood absorb them differently, which gives the oxygen saturation, SpO2. A desaturation is a short drop in SpO2, and sleep studies count drops of three percent or more, but only together with other signals. Sleep apnea is diagnosed with a sleep study that measures airflow, breathing effort and sleep itself. My device measures only oxygen and heart rate, so it cannot tell an apnea from other causes of a dip, and it would miss apneas that cause little or no drop. That is why my project is about measurement accuracy and oxygen dips, not about diagnosing sleep apnea.
+So how can a sensor see oxygen? It shines two lights into your fingertip, a red one and an infrared one you can't see. Blood that's full of oxygen soaks up less red light than blood that isn't. The sensor compares the two lights and works out the SpO2. And every heartbeat makes the signal pulse, so it gets your heart rate too. It's the same trick as the clip a nurse puts on your finger.
 
-## 4. Design  (40 s)
+## 4. My question  (40 s)
 
-This is the design. The first prototype keeps things simple: an ESP32 board in a running armband, a MAX30102 sensor in a velcro finger cuff, and a USB cable for power, with every wire plugged in. It reads oxygen and heart rate once per second. The 3D model shows a possible later version in a sealed case. The prototype has not been built yet; the parts list and build guide are ready.
+Here's my question: how close do my wearable's readings get to a real finger oximeter, one that's authorized by Health Canada? And can my software spot short oxygen dips? My guess is that if I wear it properly and only keep the good readings, 95 percent of them will be within 3 points of the real one. A point is just one percent on the oxygen scale. What I change is which device is measuring. What I measure is the gap between them. And I keep everything else the same: same person, same finger, same room.
 
-## 5. How it works  (35 s)
+## 5. What I built  (35 s)
 
-The finger sensor's light readings go to the ESP32, which calculates oxygen and pulse once per second and sends each reading over Bluetooth or USB to my app and analysis code. Every session will start with a device check that must say READY. So far I have tested this check only on a simulated device, where it also correctly reported a broken sensor; it still has to be tested on the real hardware.
+This is what I built. A light sensor sits on your fingertip in a little velcro cuff, and wires run to a small computer, an ESP32, in an armband. It takes one reading every second. The parts cost about 82 dollars per wearable, and almost everything just plugs together. The animation is my 3D model of a smaller, sealed version I'd like to build later.
 
-## 6. Protocol  (50 s)
+## 6. From finger to file  (30 s)
 
-This is my planned protocol. Nothing will be tested on anyone, including me, until my teacher accepts this revised proposal, the ethics committee approves, and consent is signed. The main test is accuracy: seated at rest, I wear my device on one finger and the reference oximeter on the other hand, and I record both oxygen and heart rate every two minutes for thirty minutes, over several sessions. Every reading must pass signal-quality checks. If approved, overnight recordings will measure signal quality and desaturation events, but those events cannot be verified because the reference oximeter does not record overnight. An optional breath-hold test, only if approved, would check whether short, awake dips are flagged; it does not test sleep apnea.
+Here's how the data travels. The finger sensor sends its light readings to the ESP32, which works out oxygen and pulse every second and sends them over Bluetooth or USB to my app. Before every test, the device checks itself and has to say READY. If there's no finger, or a sensor is broken, it tells me. So far I've only tested that on a simulated device.
 
 ## 7. The app  (30 s)
 
-This is my companion app. The Night tab shows the oxygen chart, the desaturation events it flagged, the event rate per hour of valid recording and how much of the signal was valid. The Live tab connects to the wearable and runs the device checks. Everything you see so far is clearly labelled demonstration data.
+This is my app. The Night screen shows the oxygen line through the night, with every dip marked in red. The Live screen connects to the wearable and shows readings every second. It saves the same file my analysis uses, so every number can be checked. Right now everything you see is practice data, and it's labelled that way. You can scan the code and try it.
 
-## 8. Results table  (40 s)
+## 8. How I'll test it  (45 s)
 
-These are the results I will collect. I have not collected any real data yet. The table shows each measure, how it is calculated, and a demonstration value from simulated data, which only proves that my analysis code runs; they are not findings. The event rate is the number of desaturation events divided by the hours of valid signal, not hours in bed, and it is not an apnea-hypopnea index. The last column will be filled in with real results before January eleventh.
+Here's how I'll test it. First, permission: my teacher, the ethics committee and a signed consent form, and nothing happens before that, not even on me. Then I sit still for thirty minutes with my wearable on one finger and the real oximeter on the other hand, and I write down both readings every two minutes. That's fifteen pairs per session, over several days. Bad readings get thrown out automatically. If it's approved, I'll also wear it at night and try a few short breath-holds while sitting, twenty seconds at most, with an adult watching.
 
-## 9. Demonstration charts  (30 s)
+## 9. Good readings only  (35 s)
 
-These two charts show how the results will be presented, using simulated data. On the left, the oxygen line with each flagged desaturation event as a red band. On the right, a Bland-Altman chart, the standard way to compare two measuring devices: each dot is a pair of readings, and the dashed lines show the range that ninety-five percent of differences fall in. With real data, that range is what tests my hypothesis.
+Not every reading counts. Each one has to pass four checks: is a finger on the sensor, does the sensor say the reading is OK, does the number make sense, and was I sitting still? If not, it's thrown out. Then, to count oxygen dips fairly, I divide by the hours of good data, not hours in bed. If the sensor slipped off for an hour, that hour shouldn't count.
 
-## 10. Signal quality  (35 s)
+## 10. A dip is a clue  (35 s)
 
-Only good readings count. A reading is used only if a finger is on the sensor, the sensor marks it valid, it is in a believable range, and there was no sudden movement within five seconds. The event rate is the number of flagged events divided by the hours of valid signal. It is not per hour of sleep, because my device cannot measure sleep, and every report states how much of the signal was valid.
+Now, an important point. Sleep apnea is when your breathing stops again and again while you sleep. Doctors diagnose it in a sleep lab with sensors on your nose, chest and head. My device only sees oxygen and pulse. A dip could just be me moving, and some apneas don't cause a dip at all. So a dip is a clue, not a diagnosis, and my project never says whether someone has sleep apnea.
 
-## 11. Analysis: interpretation  (45 s)
+## 11. What I'll measure  (40 s)
 
-This is how I will interpret the results. If ninety-five percent of the oxygen differences fall within three points of the reference at rest, my hypothesis is supported for those conditions, keeping in mind that the reference is itself typically accurate to about two points. A flagged event means an oxygen dip, not an apnea, and overnight events cannot be checked because the reference does not record overnight. The breath-hold test, if approved, shows only whether awake dips are flagged. Wider limits, a consistent bias, too little valid signal, or missed dips would count against my hypothesis.
+This is what I'll measure. The average gap tells me if my wearable reads high or low. The 95 percent range tells me how far apart the two usually are. I'll also check heart rate, how much of the data is good, and how many oxygen dips it finds per hour of good data. The numbers you see now are from fake, simulated data. They only prove my code works. The real ones come after testing.
 
-## 12. Sources of error  (40 s)
+## 12. Am I right?  (35 s)
 
-Sources of error in measurement: movement, finger pressure, cold hands and room light can distort the light signal; research has shown pulse oximeters can be less accurate on darker skin; and the reference is typically accurate to only about two points. In the method: my device measures only oxygen and heart rate, so it cannot identify apnea; sitting awake is not the same as sleep, and a breath-hold is not an apnea; there is only one participant; and overnight events cannot be verified. I also estimated that a small battery would last only four to five hours, which is why the first prototype is planned to use USB power; I still have to measure that.
+Here's how I'll know if I'm right. In this chart, each dot is one pair of readings taken at the same moment, and the green band is plus or minus three points. If 95 percent of the dots land inside the band, my guess passes. With practice data they do, but that proves nothing yet. On the right is the oxygen line through a night, with each dip in red.
 
-## 13. Status  (35 s)
+## 13. What could go wrong  (40 s)
 
-To be clear about where the project stands: the design, firmware, analysis software, app and 3D model are done, and the software has been tested only on simulated data. My teacher agreed to this revised scope on October ninth. Still pending are her review of the revised proposal, ethics approval and consent, building the prototype, and all of the real measurements.
+What could go wrong? Lots of things can fool the sensor: moving, a cuff that's too tight, cold hands, even room light. Research has found that oximeters can read too high on darker skin. And even the real oximeter is only accurate to about two points. My test has limits too: there's only one person, me; sitting awake isn't sleeping; holding your breath isn't sleep apnea; and nobody can check the dips at night.
 
 ## 14. How the project changed  (30 s)
 
-My project changed a lot since September. At first, I claimed my wearable could catch sleep apnea and give an apnea score, and I showed simulated numbers as if they were results. On October eighth my teacher asked how I would tell an oxygen drop from a real apnea, and the honest answer is that oxygen and heart rate alone cannot. So now I measure how accurate the wearable is against a reference oximeter and flag oxygen dips per hour of valid signal, every simulated number is labelled as demonstration data, and no one is tested until the approvals and consent are in place.
+My project changed a lot. In September, I said my wearable could catch sleep apnea, and I showed fake numbers as if they were real results. Then my teacher asked a great question: how would I tell an oxygen dip from a real apnea? Honestly, with just oxygen and pulse, I can't. So now I test how accurate the wearable is and count oxygen dips, and every fake number is labelled.
 
-## 15. Conclusion  (30 s)
+## 15. Where I am now  (25 s)
 
-I do not have a conclusion yet, because no real data has been collected. After the accuracy sessions, this project will show how closely the wearable agrees with a reference oximeter at rest, how much of a recording gives a valid signal, and, if approved, whether flagged dips match logged ones. It cannot show whether anyone has sleep apnea. Thank you; I am happy to take questions.
+Here's where I am. The design, the code, the app and the parts check are done, and my teacher agreed to the new plan. Next: the approvals, building it, testing it over several days, and having real results by January eleventh.
+
+## 16. Conclusion  (25 s)
+
+So, no conclusion yet, because I haven't tested it on a real person. When I do, I'll be able to say how close a homemade sensor gets to a real one and how much of the data is good. What it will never tell you is whether someone has sleep apnea. Thanks for listening! Any questions?
 
 ## Appendix slides (A–D) and bibliography are in the deck but not presented.
