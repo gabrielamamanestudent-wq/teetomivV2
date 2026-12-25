@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>How to play slides</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1350px;overflow:hidden;color:#2a1830;font:400 62px/1 "Jersey 10",monospace}
+canvas,#c{position:absolute;left:0;top:0}#c{width:1080px;padding:64px 56px}
+.card{border:8px solid #2a1830;background:#fff3d6;box-shadow:inset 0 -8px #dcc79c;padding:28px 38px 40px;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px),0 8px,8px 8px)}
+h1{margin:0 0 26px;font-weight:400;font-size:116px;line-height:.86}p{margin:0}
+.box{border:8px solid #2a1830;background:#fff;height:116px;font-size:86px;line-height:92px;padding:0 24px;margin-bottom:22px;display:flex;justify-content:space-between}
+.row{display:flex;justify-content:space-between;align-items:baseline}.big{font-size:96px}
+.net{background:#2a1830;color:#ffcf4d;box-shadow:none;font-size:104px;padding:4px 34px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.net span{font-size:54px;color:#fff3d6}
+.logo{text-align:center;font-size:238px;line-height:.8;margin:26px 0 74px;color:#ffcf4d;text-shadow:9px 0 #2a1830,-9px 0 #2a1830,0 9px #2a1830,0 -9px #2a1830,9px 9px #2a1830,-9px 9px #2a1830,9px -9px #2a1830,-9px -9px #2a1830,0 20px #1f8a55,9px 20px #1f8a55,-9px 20px #1f8a55,0 29px #2a1830,9px 29px #2a1830,-9px 29px #2a1830}
+.pay{font-size:70px;line-height:1.02}.pay+.pay{border-top:5px solid #e6d2a8}
+</style></head><body><canvas width="1080" height="1350"></canvas><div id="c"></div>
+<script src="../engine.js"></script><script src="../scene.js"></script><script>
+const net=p=>`<div class="card net"><span>Net worth</span>${TR.money(TR.worth(p))}</div>`,pay=p=>'×'+(TR.worth(p)>=10?TR.worth(p).toFixed(1):TR.worth(p).toFixed(2));
+const C={b:'#b3352f',m:'#a04c08',s:'#7d5c00',v:'#13703f',u:'#8430a8'};
+const SLIDES=[
+ [0,`<div class="logo">TRILLIONAIRE</div><div class="card" style="text-align:center"><p class="big">How to turn $1<br>into $1 trillion</p></div>`],
+ [0,`<div class="card"><h1>You get a prompt and 25 seconds</h1><div class="box"><span style="font-size:72px;white-space:nowrap">Name a country that uses the euro</span></div><div class="row"><p>Type one answer.</p><p class="big">0:25</p></div></div>`],
+ [10,net(10)+`<div class="card"><h1>Obvious answers barely move</h1><div class="box"><span>Germany</span><span style="color:${C.b}">${pay(10)}</span></div><p>You just made 48 cents.</p></div>`],
+ [100,net(100)+`<div class="card"><h1>Rare answers fly</h1><div class="box"><span>Latvia</span><span style="color:${C.u}">${pay(100)}</span></div><p>Same prompt. Way more money.</p></div>`],
+ [330,`<div class="card"><h1>What each one pays</h1>`+Object.entries(TR.TIERS).filter(([k])=>C[k]).map(([k,t])=>`<div class="row pay" style="color:${C[k]}"><span>${t.name}</span><span>${pay(t.pts)}</span></div>`).join('')+`</div>`],
+ [520,`<div class="card"><h1>7 prompts a day</h1><p style="line-height:1.12">Everyone gets the same seven.<br>One try a day, plus random games any time.<br>Not on the list? You lose 5 seconds.</p></div>`],
+ [700,`<div class="card" style="text-align:center"><p style="margin-bottom:14px">Your turn</p><h1>Name a Monopoly property</h1><p>Comment your answer and<br>we'll tell you what it pays.</p></div>`]];
+function show(i){const [p,h]=SLIDES[i];document.getElementById('c').innerHTML=h;TRScene.draw(document.querySelector('canvas').getContext('2d'),1080,1350,{pts:p,t:1.2,scale:6,x:.62,shop:-.02,hold:.04,fire:p>0,marks:false});
+ const e=document.getElementById('c').getBoundingClientRect(),o=[...document.querySelectorAll('#c *')].filter(n=>n.scrollWidth>n.clientWidth+1&&n.clientWidth).length;return [i+1,Math.round(e.bottom),o]}
+</script></body></html>

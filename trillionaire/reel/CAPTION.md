@@ -2,10 +2,10 @@
 
 **Caption**
 
-Name a country that uses the euro. If you said Germany, you made 48 cents.
+Name a country that uses the euro. If you said Germany, you made 48 cents 🐷
 
-Trillionaire is a daily finance trivia game: 7 prompts, 25 seconds each, and rare answers pay the most. What's your answer?
+7 prompts, 25 seconds each, and the rarer your answer, the higher you fly. What did you say first?
 
-#trivia #dailygame #finance #stockmarket #wordgames
+#trivia #dailygame #finance #pixelart #indiegame
 
 **Cover frame:** 0:07, "Unicorn! ×51.8"

@@ -102,5 +102,5 @@
       ctx.textAlign = 'left';
     }
   }
-  root.TRScene = { draw };
+  root.TRScene = { draw, PIG, INK };
 })(window);

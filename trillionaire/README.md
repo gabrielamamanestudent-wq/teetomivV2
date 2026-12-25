@@ -12,6 +12,7 @@ It is a plain static site with no build step and doesn't touch the golf app in t
 | `app.js`, `index.html`, `style.css` | The screens |
 | `config.js` | Instagram handle and site address (blank until they exist) |
 | `reel/` | First reel, plus the script that renders it |
+| `instagram/` | Profile picture, how-to-play slides, bio and captions |
 
 Run the tests with `node --test engine.test.js`.
 

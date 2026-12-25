@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Profile picture</title><style>body{margin:0}</style><canvas width="1080" height="1080"></canvas>
+<script src="../engine.js"></script><script src="../scene.js"></script>
+<script>
+const S=40,N=27,x=document.querySelector('canvas').getContext('2d'),put=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a*S,b*S,w*S,h*S)};
+const disc=(cx,cy,r,c)=>{for(let j=0;j<N;j++)for(let i=0;i<N;i++)if((i-cx)**2+(j-cy)**2<=r*r)put(i,j,1,1,c)};
+['#8b4f96','#b2609a','#d9708d','#ec8889','#ff9f86','#ffb28a'].forEach((c,i)=>put(0,i*4.5,N,4.5,c));
+disc(13,13,11.4,'#2a1830');disc(13,13,10.4,'#ffcf4d');
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const d=(i-13)**2+(j-13)**2;if(d<=10.4**2&&(i-12)**2+(j-12)**2>9.6**2)put(i,j,1,1,'#dc9a25')}
+TRScene.PIG.forEach((r,j)=>[...r].forEach((k,i)=>TRScene.INK[k]&&put(i+4.5,j+6,1,1,TRScene.INK[k])));
+</script>
