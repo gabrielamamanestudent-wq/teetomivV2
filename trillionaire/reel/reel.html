@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trillionaire reel 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#12161a;color:#e8ecee;font:500 44px/1.25 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums;position:relative}
+#top{position:absolute;left:72px;right:72px;top:270px}
+#mark{font-weight:800;font-stretch:120%;font-size:46px;color:#9eaab2}
+#q{font-weight:700;font-stretch:108%;font-size:92px;line-height:1.05;margin:26px 0 38px}
+#box{height:132px;border:3px solid #4a565f;border-radius:10px;background:#0c0f12;padding:0 36px;font-size:62px;font-weight:600;line-height:126px;white-space:pre}
+#out{margin-top:34px;height:210px}#name{font-size:70px;font-weight:700}#say{color:#9eaab2;font-size:46px}
+#net{position:absolute;left:72px;top:905px;font-size:108px;font-weight:800;font-stretch:115%;line-height:1}
+canvas{position:absolute;left:72px;top:1030px;width:960px;height:500px}
+#end{position:absolute;inset:0;background:#12161a;padding:560px 72px 0}
+#end b{display:block;font-size:138px;font-weight:800;font-stretch:115%;line-height:1;letter-spacing:-2px}
+#end p{font-size:66px;line-height:1.25;margin:54px 0 0;font-weight:600}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=block"></head><body>
+<div id="top"><div id="mark">Trillionaire</div><div id="q">Name a country that uses the euro</div><div id="box"></div><div id="out"><div id="name"></div><div id="say"></div></div></div>
+<div id="net"></div><canvas width="960" height="500"></canvas>
+<div id="end"><b>Trillionaire</b><p>7 prompts. 25 seconds each.</p><p>How close to $1 trillion can you get?</p></div>
+<script src="../engine.js"></script><script src="../chart.js"></script>
+<script>
+const $=i=>document.getElementById(i),ctx=document.querySelector('canvas').getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k);
+const typed=(w,t,a)=>w.slice(0,Math.max(0,Math.floor((t-a)/.11)));
+function frame(t){
+  let box='',name='',say='',col='#9eaab2',pts=[0],shown=99,seed='reel';
+  const fill=(a,p)=>{pts=[0,p];shown=9*ez((t-a)/.7)};
+  if(t<2){box=typed('Germany',t,.7)}
+  else if(t<4.4){box='Germany';name='Blue chip, ×1.48';col='#f08a83';say='Everyone says Germany.';fill(2,10)}
+  else if(t<6.2){box=typed('Latvia',t,5.1);say='Same prompt. Think rarer.'}
+  else{box='Latvia';name='Unicorn, ×51.8';col='#fff';say=t<8.4?'Almost nobody says Latvia.':'Now do that seven times.';
+    if(t<8.4)fill(6.2,100);else{pts=[0,100,200,300,400,500,600,700];shown=9+54*ez((t-8.4)/2)}}
+  const caret=t%.9<.5&&!name;$('box').textContent=box+(caret?'|':'');$('name').textContent=name;$('name').style.color=col;$('say').textContent=say;
+  $('out').style.transform='none';
+  const total=pts[pts.length-1],p=pts.length<2?0:total*Math.min(1,shown/(9*(pts.length-1)));
+  $('net').textContent=TR.money(TR.worth(p));
+  TRChart.draw(ctx,960,500,pts,{seed,shown,font:28});
+  $('end').style.display=t>=11?'block':'none';
+}
+frame(0);
+</script></body></html>

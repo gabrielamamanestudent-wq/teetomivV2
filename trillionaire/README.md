@@ -1,0 +1,23 @@
+# Trillionaire
+
+A daily finance trivia game that looks like a trading screen. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
+
+It is a plain static site with no build step and doesn't touch the golf app in this repo. Open `index.html`, or put this folder on any static host.
+
+| File | What it holds |
+| --- | --- |
+| `prompts.js` | Prompts and accepted answers, by rarity |
+| `engine.js` | Matching, scoring, daily and random picks |
+| `chart.js` | Candlestick chart |
+| `app.js`, `index.html`, `style.css` | The screens |
+| `config.js` | Instagram handle and site address (blank until they exist) |
+| `reel/` | First reel, plus the script that renders it |
+
+Run the tests with `node --test engine.test.js`.
+
+## Before you edit
+
+- Adding, removing or reordering prompts changes which prompts fall on which day, and what a random game code loads. Adding answers to an existing prompt is safe.
+- 57 prompts give 8 days of daily games before prompts start coming back in a new mix.
+- Rarity is hand-set. There is no server, so it isn't measured from players, and records live in each player's browser.
+- Lists such as Treasury Secretaries, Fed chairs and euro countries need a check when the real world changes.

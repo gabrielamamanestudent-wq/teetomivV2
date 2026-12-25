@@ -1,0 +1,56 @@
+// Run with: node --test
+const test = require('node:test'), assert = require('node:assert');
+const { PROMPTS: P } = require('./prompts.js'), E = require('./engine.js');
+E.learn(P);
+const by = id => P.find(p => p.id === id), hit = (id, s) => (E.match(by(id), s) || {}).name;
+
+test('bank is well formed: every spelling resolves to its own answer', () => {
+  const bad = [];
+  assert.equal(new Set(P.map(p => p.id)).size, P.length);
+  for (const p of P) for (const t of 'bmsvu') {
+    if (!p.t[t]) bad.push(`${p.id}: empty tier ${t}`);
+    for (const raw of p.t[t].split(';')) for (const n of raw.split('=')) {
+      const m = E.match(p, n), own = raw.split('=')[0];
+      if (!m || m.name !== own || m.tier !== t) bad.push(`${p.id}/${t}: "${n}" (${own}) -> ${m && m.name + '/' + m.tier}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+test('typos, accents and punctuation are forgiven', () => {
+  assert.equal(hit('euro', ' lithuana '), 'Lithuania');
+  assert.equal(hit('lvmh', 'Moët & Chandon'), 'Moet & Chandon');
+  assert.equal(hit('currency', 'Złoty'), 'Zloty');
+  assert.equal(hit('retail', 'toys r us'), 'Toys R Us');
+  assert.equal(hit('index', 'S&P 500'), 'S&P 500');
+  assert.equal(hit('retail', 'Bed Bath and Beyond'), 'Bed Bath & Beyond');
+});
+test('a different real thing is not treated as a typo', () => {
+  assert.equal(hit('euro', 'Australia'), undefined);
+  assert.equal(hit('dinar', 'Iran'), undefined);
+  assert.equal(hit('euro', 'Sweden'), undefined);
+  assert.equal(hit('euro', ''), undefined);
+  assert.equal(hit('euro', '!!!'), undefined);
+});
+test('scoring runs from $1 to $1T', () => {
+  assert.equal(E.money(E.worth(0)), '$1.00');
+  assert.equal(E.money(E.worth(700)), '$1.00T');
+  assert.equal(E.money(999999), '$1.00M');
+  assert.equal(E.money(1480), '$1.48K');
+});
+test('daily is stable and does not repeat inside a cycle', () => {
+  const span = Math.floor(P.length / 7), seen = [];
+  for (let d = 0; d < span; d++) seen.push(...E.daily(P, d).map(p => p.id));
+  assert.equal(new Set(seen).size, span * 7);
+  assert.deepEqual(E.daily(P, 3), E.daily(P, 3));
+  assert.equal(E.daily(P, -1).length, 7);
+  assert.equal(E.dayOf(new Date(2026, 11, 26, 23, 59)), 1);
+});
+test('random codes replay the same game and avoid spoiling today', () => {
+  const today = E.daily(P, 0), ids = new Set(today.map(p => p.id));
+  for (let i = 0; i < 300; i++) {
+    const c = E.newCode(P, today), g = E.random(P, c);
+    assert.ok(E.validCode(c)); assert.equal(new Set(g).size, 7);
+    assert.ok(!g.some(p => ids.has(p.id)));
+  }
+  assert.equal(E.validCode(E.cleanCode('ab c')), false);
+});
