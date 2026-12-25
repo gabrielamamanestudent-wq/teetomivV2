@@ -1,6 +1,6 @@
 # Trillionaire
 
-A daily finance trivia game that looks like a trading screen. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
+A pixel art daily finance trivia game. A piggy in a hot-air balloon floats from the street to the moon as your net worth grows. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
 
 It is a plain static site with no build step and doesn't touch the golf app in this repo. Open `index.html`, or put this folder on any static host.
 
@@ -8,7 +8,7 @@ It is a plain static site with no build step and doesn't touch the golf app in t
 | --- | --- |
 | `prompts.js` | Prompts and accepted answers, by rarity |
 | `engine.js` | Matching, scoring, daily and random picks |
-| `chart.js` | Candlestick chart |
+| `scene.js` | Pixel art city, sky and balloon |
 | `app.js`, `index.html`, `style.css` | The screens |
 | `config.js` | Instagram handle and site address (blank until they exist) |
 | `reel/` | First reel, plus the script that renders it |

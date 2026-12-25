@@ -3,47 +3,44 @@
 <head>
 <meta charset="utf-8">
 <title>Trillionaire</title>
-<meta name="claude:search" content="A daily finance trivia game styled as a dark stock trading screen. Players get seven Name a... prompts with 25 seconds each; rarer answers multiply a net worth that starts at one dollar and can reach one trillion on a candlestick chart. Has a daily game, random games with share codes, and a personal record.">
+<meta name="claude:search" content="A pixel art daily finance trivia game. Players get seven Name a... prompts with 25 seconds each; rarer answers multiply a net worth that starts at one dollar, floating a piggy in a hot-air balloon from a sunset city street up to the moon at one trillion. Has a daily game, random games with share codes, and a personal record.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Seven finance prompts, 25 seconds each. Rare answers turn $1 into $1 trillion.">
-<meta name="theme-color" content="#12161a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312161a'/%3E%3Cpath d='M9 13v13M16 9v14M23 4v14' stroke='%232fb37a' stroke-width='1.6'/%3E%3Cpath d='M6.500 17h5v6h-5zM13.500 12h5v8h-5zM20.500 6h5v9h-5z' fill='%232fb37a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<meta name="theme-color" content="#d9708d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1830' d='M4 0h8v1h2v2h1v6h-1v2h-2v1H4v-1H2V9H1V3h1V1h2z'/%3E%3Cpath fill='%2326a567' d='M4 1h8v1h1v2h1v4h-1v2h-2v1H5v-1H3V8H2V4h1V2h1z'/%3E%3Cpath fill='%23fff3d6' d='M6 1h4v10H6z'/%3E%3Cpath fill='%23c07a3e' d='M5 13h6v3H5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=DM+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="scene" aria-hidden="true"></canvas>
 <header>
-  <button id="home" class="mark" type="button" aria-label="Trillionaire, back to menu">Trillionaire</button>
+  <button id="home" class="mark" type="button" aria-label="Back to menu">Menu</button>
   <span id="where"></span>
-  <button id="sound" type="button"></button>
   <a id="insta" hidden rel="noopener" target="_blank"></a>
+  <button id="sound" type="button"></button>
 </header>
-<div id="tape" aria-hidden="true"><div></div></div>
 
 <main id="menu">
   <section class="hero">
-    <canvas id="heroChart" aria-hidden="true"></canvas>
-    <div class="intro">
-      <h1>Turn $1 into $1 trillion</h1>
-      <p>Seven finance prompts, 25 seconds each. Everyone thinks of the obvious answer, so the rare one pays more.</p>
+    <h1 class="logo">Trillionaire</h1>
+    <p class="tag">Turn $1 into $1 trillion</p>
+    <div class="card desk">
+      <article>
+        <h2>Today's game</h2>
+        <p id="dailyNote"></p>
+        <button id="playDaily" class="go" type="button">Play today's game</button>
+      </article>
+      <article>
+        <h2>Random game</h2>
+        <p id="randomNote"></p>
+        <button id="playRandom" class="go alt" type="button">Play a random game</button>
+        <form id="codeForm">
+          <label for="code">Have a friend's game code?</label>
+          <div><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MPX"><button type="submit">Load</button></div>
+          <p id="codeMsg" role="status"></p>
+        </form>
+      </article>
     </div>
-  </section>
-  <section class="desk">
-    <article>
-      <h2>Today's game</h2>
-      <p id="dailyNote"></p>
-      <button id="playDaily" class="go" type="button">Play today's game</button>
-    </article>
-    <article>
-      <h2>Random game</h2>
-      <p id="randomNote">Seven prompts pulled at random. Play as many as you like.</p>
-      <button id="playRandom" class="go alt" type="button">Play a random game</button>
-      <form id="codeForm">
-        <label for="code">Have a friend's game code?</label>
-        <div><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MPX"><button type="submit">Load</button></div>
-        <p id="codeMsg" role="status"></p>
-      </form>
-    </article>
   </section>
   <section class="info">
     <div>
@@ -54,7 +51,7 @@
       <h2>How it works</h2>
       <ul>
         <li>The clock starts as soon as you press play, and keeps running if you leave the page.</li>
-        <li>You get one filled order per prompt. The first answer on our list is locked in.</li>
+        <li>Seven prompts, 25 seconds each. The first answer that is on our list is locked in.</li>
         <li>An answer that isn't on the list is rejected and costs 5 seconds. Try another before the bell.</li>
         <li>Small typos are fine.</li>
         <li>Rarity is our own call for each answer. It isn't based on what other players typed.</li>
@@ -66,42 +63,33 @@
 </main>
 
 <main id="game" hidden>
-  <section id="ticket">
+  <div class="net"><span>Net worth</span><b id="net"></b></div>
+  <section id="ticket" class="card">
     <div class="clock"><span id="round"></span><b id="secs" role="timer"></b></div>
     <div class="bar"><i id="fill"></i></div>
     <h1 id="prompt"></h1>
-    <dl id="terms"><div><dt>Side</dt><dd>Buy</dd></div><div><dt>Type</dt><dd>Market</dd></div><div><dt>Pays</dt><dd>×1.48 to ×51.8</dd></div></dl>
     <form id="order">
       <label for="answer" class="sr">Your answer</label>
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type one answer">
-      <button class="go" type="submit">Place order</button>
+      <button class="go" type="submit">Lock it in</button>
     </form>
     <p id="reject" role="alert"></p>
     <div id="result" aria-live="polite"></div>
     <button id="next" class="go" type="button" hidden>Next prompt</button>
   </section>
-  <section id="floor">
-    <div class="quote">
-      <p><b>YOU/USD</b> <span>Your net worth</span></p>
-      <p id="market"></p>
-      <p class="price"><b id="net"></b> <span id="change"></span></p>
-      <dl id="ohlc"></dl>
-    </div>
-    <canvas id="chart" role="img" aria-label="Candlestick chart of your net worth"></canvas>
-  </section>
-  <section id="log">
-    <h2>Trades</h2>
-    <table><thead><tr><th>Time</th><th>Prompt</th><th>Your answer</th><th>Rating</th><th>Net worth</th></tr></thead><tbody id="trades"></tbody></table>
+  <section id="log" class="card">
+    <h2>Your answers</h2>
+    <ol id="trades"></ol>
   </section>
 </main>
 
 <footer>
-  <p>Trillionaire is a trivia game. The chart shows your score, not real prices, and nothing here is financial advice. Company and brand names belong to their owners.</p>
+  <p>Trillionaire is a trivia game. Your net worth is a score, and nothing here is financial advice. Company and brand names belong to their owners.</p>
 </footer>
 <script src="config.js"></script>
 <script src="prompts.js"></script>
 <script src="engine.js"></script>
-<script src="chart.js"></script>
+<script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

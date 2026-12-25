@@ -8,4 +8,4 @@ Trillionaire is a daily finance trivia game: 7 prompts, 25 seconds each, and rar
 
 #trivia #dailygame #finance #stockmarket #wordgames
 
-**Cover frame:** 0:07, "Unicorn, ×51.8"
+**Cover frame:** 0:07, "Unicorn! ×51.8"

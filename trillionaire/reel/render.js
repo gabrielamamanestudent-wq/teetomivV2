@@ -1,22 +1,21 @@
 // Renders reel.html to reel-01.mp4. Needs playwright, ffmpeg and python3.  node reel/render.js
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-const FPS = 30, LEN = 14, N = FPS * LEN, WORK = 4, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
+const FPS = 30, LEN = 14, N = FPS * LEN, WORK = 6, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
 const sound = `
 import wave,struct,math,random,sys
 R=44100;L=${LEN};b=[0.0]*(R*L);random.seed(1)
 def tone(t,f,d,v,k=6):
     s=int(t*R)
     for i in range(int(d*R)):
-        if s+i<len(b): b[s+i]+=v*math.exp(-k*i/R/d)*min(1,i/90)*(math.sin(2*math.pi*f*i/R)+.3*math.sin(4*math.pi*f*i/R))
+        if s+i<len(b): b[s+i]+=v*math.exp(-k*i/R/d)*min(1,i/90)*(.6 if (i*f/R)%1<.5 else -.6)
 def tick(t):
     s=int(t*R)
     for i in range(900): b[s+i]+=.22*math.exp(-i/140)*(random.random()*2-1)
 for w,a in((7,.7),(6,5.1)):
     for i in range(w): tick(a+.11*(i+1))
 def bell(t,n,v):
-    for i in range(n):
-        for k,(m,g) in enumerate(((1,1),(2.01,.65),(2.76,.55),(5.4,.28),(8.9,.13))): tone(t+i*.17,620*m,1.5/(k+1),v*g,5)
-bell(0,3,.10); bell(11,6,.12)
+    for i in range(n): tone(t+i*.15,1047,.14,v); tone(t+i*.15+.03,1568,.3,v*.7)
+bell(0,3,.12); bell(11,6,.13)
 t=0
 while t<11: tone(t,55,.3,.30,7); t+=.5
 for f in(196,185): tone(2+(196-f)*.012,f,.45,.22)
@@ -27,7 +26,7 @@ m=max(map(abs,b));w=wave.open(sys.argv[1],'wb');w.setparams((1,2,R,0,'NONE',''))
   const browser = await chromium.launch();
   await Promise.all(Array.from({ length: WORK }, async (_, k) => {
     const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-    await p.goto('file://' + path.join(__dirname, 'reel.html')); await p.evaluate(() => document.fonts.ready);
+    await p.goto('file://' + path.join(__dirname, 'reel.html')); await p.evaluate(() => document.fonts.load('58px "Jersey 10"').then(() => document.fonts.ready));
     for (let i = k; i < N; i += WORK) { await p.evaluate(t => frame(t), i / FPS); await p.screenshot({ path: `${tmp}/${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 }); }
   }));
   await browser.close();
