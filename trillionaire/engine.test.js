@@ -24,6 +24,11 @@ test('typos, accents and punctuation are forgiven', () => {
   assert.equal(hit('index', 'S&P 500'), 'S&P 500');
   assert.equal(hit('retail', 'Bed Bath and Beyond'), 'Bed Bath & Beyond');
 });
+test('answers people really type are accepted', () => {
+  for (const [id, said, name] of [['currency', 'Japanese yen', 'Yen'], ['currency', 'Polish zlotty', 'Zloty'], ['canbank', 'TD Bank', 'TD'],
+    ['fedchair', 'Jay Powell', 'Jerome Powell'], ['pg', 'Duracell', 'Duracell'], ['tax', 'gas', 'Gas Tax'], ['account', 'CELI', 'TFSA'], ['vw', 'Lambo', 'Lamborghini']]) assert.equal(hit(id, said), name);
+  for (const s of ['Mexican peso', 'Swiss franc', 'Australian dollar', 'British pound', 'the euro']) assert.equal(hit('currency', s), undefined);
+});
 test('a different real thing is not treated as a typo', () => {
   assert.equal(hit('euro', 'Australia'), undefined);
   assert.equal(hit('dinar', 'Iran'), undefined);
@@ -36,6 +41,7 @@ test('scoring runs from $1 to $1T', () => {
   assert.equal(E.money(E.worth(700)), '$1.00T');
   assert.equal(E.money(999999), '$1.00M');
   assert.equal(E.money(1480), '$1.48K');
+  assert.equal(E.money(999600), '$1.00M');
 });
 test('a miss costs 30 points and stops at $1', () => {
   assert.equal(E.add(100, 'x'), 70); assert.equal(E.add(10, 'x'), 0); assert.equal(E.add(0, 'u'), 100);

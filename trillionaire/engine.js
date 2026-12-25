@@ -52,6 +52,11 @@
   const learn = prompts => prompts.forEach(p => index(p).exact.forEach((_, k) => known.add(k)));
 
   function match(p, input) {
+    const a = find(p, input), words = norm(input).split(' ');
+    /* "Japanese yen" and "Polish zloty" count as the currency they end with. */
+    return a || p.id !== 'currency' || words.length < 2 ? a : find(p, words[words.length - 1]);
+  }
+  function find(p, input) {
     const { exact, soft } = index(p), k = norm(input), l = loose(input);
     if (!k) return null;
     if (exact.has(k)) return exact.get(k);
@@ -99,7 +104,8 @@
   }
   function money(n) {
     for (const [v, u] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (n >= v * .99995) {
-      const x = n / v; return '$' + (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + u;
+      const x = n / v; if (x >= 999.5) return money(v * 1000);
+      return '$' + (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + u;
     }
     return '$' + n.toFixed(2);
   }

@@ -14,7 +14,7 @@ It is a plain static site with no build step and doesn't touch the golf app in t
 | `reel/` | First reel, plus the script that renders it |
 | `instagram/` | Profile picture, how-to-play slides, bio and captions |
 
-Run the tests with `node --test engine.test.js`.
+Run the rule tests with `node --test engine.test.js`, and a full playthrough in a real browser with `node browser-check.js` (needs Playwright).
 
 ## Launch
 

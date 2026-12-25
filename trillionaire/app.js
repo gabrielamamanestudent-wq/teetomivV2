@@ -2,23 +2,31 @@
   const $ = id => document.getElementById(id), P = TR_PROMPTS, T = TR.TIERS;
   const byId = new Map(P.map(p => [p.id, p])), calm = matchMedia('(prefers-reduced-motion: reduce)');
   TR.learn(P);
-  const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem('tr2:' + k)); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem('tr2:' + k, JSON.stringify(v)); } catch {} },
+  /* Falls back to memory when the browser blocks or fills up storage. */
+  const mem = {}, store = {
+    get(k) { if (k in mem) return mem[k]; try { return JSON.parse(localStorage.getItem('tr2:' + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('tr2:' + k, JSON.stringify(v)); delete mem[k]; } catch { mem[k] = v; } },
   };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const dateText = (d, timeZone) => d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone });
   const times = pts => (pts < 0 ? '÷' : '×') + (n => n >= 10 ? n.toFixed(1) : n.toFixed(2))(TR.worth(Math.abs(pts)));
 
   /* game = { mode, key, ids, rounds: [{ said, name, tier }], deadline, done } */
-  let game = null, held = {}, anim = null, shownPts = 0, growl = 0, nextAt = 0;
+  let game = null, missed = '', anim = null, shownPts = 0, growl = 0, nextAt = 0;
   const today = () => TR.dayOf(new Date());
   const valid = g => !!(g && Array.isArray(g.ids) && g.ids.length === TR.ROUNDS && g.ids.every(i => byId.has(i)) && Array.isArray(g.rounds) && g.rounds.length <= TR.ROUNDS && g.rounds.every(r => r && T[r.tier]));
-  const load = mode => { const g = held[mode] || store.get(mode); return valid(g) && (mode === 'random' || g.key === today()) ? g : null; };
-  const save = () => { held[game.mode] = game; store.set(game.mode, game); };
+  const load = mode => { const g = store.get(mode); return valid(g) && (mode === 'random' || g.key === today()) ? g : null; };
+  const save = () => store.set(game.mode, game);
+  /* Another tab may be further along in this same game. If so, pick up from there. */
+  function sync() {
+    const g = game && store.get(game.mode);
+    if (!valid(g) || g.key !== game.key || g.ids.join() !== game.ids.join() || g.rounds.length < game.rounds.length) return false;
+    if (g.rounds.length === game.rounds.length && g.deadline === game.deadline) return false;
+    game = g; enter(); return true;
+  }
   const sums = g => g.rounds.reduce((a, r) => (a.push(TR.add(a[a.length - 1], r.tier)), a), [0]);
   const total = g => { const s = sums(g); return s[s.length - 1]; };
-  const stats = () => Object.assign({ played: 0, streak: 0, last: null, best: 0, rPlayed: 0, rBest: 0 }, held.stats || store.get('stats'));
+  const stats = () => Object.assign({ played: 0, streak: 0, last: null, best: 0, rPlayed: 0, rBest: 0 }, store.get('stats'));
 
   /* Sound: a 8-bit opening bell, plus short tones for hits and misses */
   let audio = null, muted = store.get('muted') === true;
@@ -88,6 +96,7 @@
   }
   const prompt = () => byId.get(game.ids[game.rounds.length]);
   function ask() {
+    missed = '';
     if (!game.deadline) { game.deadline = Date.now() + TR.SECONDS * 1000; save(); }
     $('round').textContent = `Prompt ${game.rounds.length + 1} of ${TR.ROUNDS}`;
     $('prompt').textContent = prompt().q;
@@ -109,13 +118,17 @@
     if (!game || !game.deadline) return;
     const said = $('answer').value.trim(); if (!said) return;
     if (Date.now() >= game.deadline) return tick();
+    if (sync()) return;
     const hit = TR.match(prompt(), said);
     if (hit) return settle({ said, name: hit.name, tier: hit.tier });
-    game.deadline -= TR.PENALTY * 1000; save();
-    $('reject').textContent = `“${said}” isn't on our list. 5 seconds lost, try another.`; growl = performance.now() + 1200; play('reject');
+    /* Sending the same wrong answer again, or holding Enter, is only charged once. */
+    if (TR.norm(said) === missed) { $('answer').select(); return; }
+    missed = TR.norm(said); game.deadline -= TR.PENALTY * 1000; save();
+    $('reject').textContent = `“${said}” isn't on our list. 5 seconds lost, try another.`; growl = performance.now() + 1200; setTimeout(paint, 1250); paint(); play('reject');
     $('answer').select(); tick();
   }
   function settle(r) {
+    if (sync()) return;
     const from = total(game);
     game.rounds.push(r); game.deadline = null;
     if (game.rounds.length === TR.ROUNDS) { game.done = true; record(); }
@@ -125,9 +138,9 @@
   }
   function record() {
     const s = stats(), pts = total(game);
-    if (game.mode === 'daily') { s.played++; s.streak = s.last !== null && game.key - s.last === 1 ? s.streak + 1 : 1; s.last = game.key; s.best = Math.max(s.best, pts); }
+    if (game.mode === 'daily') { if (s.last !== null && game.key <= s.last) return; s.played++; s.streak = s.last !== null && game.key - s.last === 1 ? s.streak + 1 : 1; s.last = game.key; s.best = Math.max(s.best, pts); }
     else { s.rPlayed++; s.rBest = Math.max(s.rBest, pts); }
-    held.stats = s; store.set('stats', s);
+    store.set('stats', s);
   }
   function filled(fresh) {
     const i = game.rounds.length - 1, r = game.rounds[i], p = byId.get(game.ids[i]), t = T[r.tier], s = sums(game);
@@ -204,6 +217,7 @@
   $('prices').tBodies[0].append(...row.map(([k, t]) => { const tr = el('tr'); tr.append(el('td', t.name, k), el('td', t.pts), el('td', times(t.pts))); return tr; }));
   if (/^[A-Za-z0-9._]{1,30}$/.test(TR_CONFIG.instagram)) { $('insta').href = 'https://www.instagram.com/' + TR_CONFIG.instagram + '/'; $('insta').textContent = 'Follow @' + TR_CONFIG.instagram + ' on Instagram'; $('insta').hidden = false; }
 
+  addEventListener('storage', () => { if (game) sync(); else menuNotes(); });
   addEventListener('hashchange', menuNotesIfMenu);
   function menuNotesIfMenu() { if (!game) menuNotes(); }
   function loadCode(raw) {
