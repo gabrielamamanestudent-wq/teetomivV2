@@ -44,7 +44,7 @@
     for (let i = 0; i < n; i++) one(cs[i], i, Math.min(1, n - i));
     if (o.live !== null && n >= cs.length && cs.length < o.rounds * PER) { const b = pts[pts.length - 1]; one({ o: b, c: b + o.live, h: b + Math.max(o.live, 0) + 3, l: b + Math.min(o.live, 0) - 3, v: .25 }, cs.length, 1); }
     if (o.pro && n > 1) {
-      ctx.strokeStyle = '#d9b64e'; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = '#d9b64e'; ctx.lineWidth = o.font / 9; ctx.beginPath();
       for (let i = 0; i < Math.floor(n); i++) { const a = cs.slice(Math.max(0, i - 8), i + 1), y = Y(a.reduce((s, c) => s + c.c, 0) / a.length), x = i * step + step / 2; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
       ctx.stroke(); ctx.lineWidth = 1;
     }

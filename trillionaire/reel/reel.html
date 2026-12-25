@@ -1,37 +1,49 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Trillionaire reel 01</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=block">
 <style>
-*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#12161a;color:#e8ecee;font:500 44px/1.25 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums;position:relative}
-#top{position:absolute;left:72px;right:72px;top:270px}
-#mark{font-weight:800;font-stretch:120%;font-size:46px;color:#9eaab2}
-#q{font-weight:700;font-stretch:108%;font-size:92px;line-height:1.05;margin:26px 0 38px}
-#box{height:132px;border:3px solid #4a565f;border-radius:10px;background:#0c0f12;padding:0 36px;font-size:62px;font-weight:600;line-height:126px;white-space:pre}
-#out{margin-top:34px;height:210px}#name{font-size:70px;font-weight:700}#say{color:#9eaab2;font-size:46px}
-#net{position:absolute;left:72px;top:905px;font-size:108px;font-weight:800;font-stretch:115%;line-height:1}
-canvas{position:absolute;left:72px;top:1030px;width:960px;height:500px}
-#end{position:absolute;inset:0;background:#12161a;padding:560px 72px 0}
-#end b{display:block;font-size:138px;font-weight:800;font-stretch:115%;line-height:1;letter-spacing:-2px}
-#end p{font-size:66px;line-height:1.25;margin:54px 0 0;font-weight:600}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=block"></head><body>
-<div id="top"><div id="mark">Trillionaire</div><div id="q">Name a country that uses the euro</div><div id="box"></div><div id="out"><div id="name"></div><div id="say"></div></div></div>
-<div id="net"></div><canvas width="960" height="500"></canvas>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#12161a;color:#e8ecee;font:500 40px/1.25 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body>*{position:absolute;left:64px}
+#tape{left:0;top:226px;width:1080px;height:72px;overflow:hidden;background:#0c0f12;border-block:2px solid #2b343c;font-size:34px;line-height:68px;white-space:nowrap;font-weight:600}
+#tape div{position:absolute}#tape span{padding-right:56px}.g{color:#5fcf9b}
+#ticket{left:0;top:298px;width:1080px;height:688px;background:#1a2026;border-bottom:2px solid #2b343c;padding:32px 64px 0}
+#q{font-weight:700;font-size:88px;line-height:1.05}
+#terms{display:flex;gap:44px;border-block:2px solid #2b343c;margin:26px 0;padding:12px 0;font-size:36px;color:#9eaab2}#terms b{color:#e8ecee}
+#box{height:120px;border:3px solid #e8ecee;border-radius:4px;background:#0c0f12;padding:0 32px;font-size:60px;font-weight:600;line-height:114px;white-space:pre}
+#fillrow{margin-top:18px;color:#9eaab2;font-size:36px}#name{font-size:62px;line-height:1.15;font-weight:700}
+#head{top:1012px;width:890px;display:flex;justify-content:space-between;align-items:center;font-size:36px;color:#9eaab2}#head b{color:#e8ecee}
+#head i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#2fb37a;margin-right:14px}
+#price{top:1058px;font-size:98px;font-weight:700;line-height:1.1;white-space:nowrap}#chg{font-size:40px;font-weight:600;margin-left:22px}
+#ohlc{top:1172px;font-size:32px;color:#9eaab2;white-space:nowrap}#ohlc b{color:#e8ecee;margin:0 26px 0 8px}
+canvas{top:1222px;width:890px;height:390px}
+#end{inset:0;background:#12161a;padding:560px 64px 0}
+#end b{display:block;font-size:138px;font-weight:800;font-stretch:115%;line-height:1;letter-spacing:-2px}#end p{font-size:66px;line-height:1.25;margin:50px 0 0;font-weight:600;text-wrap:balance}
+</style></head><body>
+<div id="tape"><div></div></div>
+<div id="ticket"><div id="q">Name a country that uses the euro</div><div id="terms"><span>Side <b>Buy</b></span><span>Type <b>Market</b></span><span>Pays <b>×1.48 to ×51.8</b></span></div><div id="box"></div><div id="fillrow"></div><div id="name"></div></div>
+<div id="head"><span><b>YOU/USD</b> Your net worth</span><span><i></i>Market open</span></div>
+<div id="price"><span id="net"></span><span id="chg"></span></div><div id="ohlc"></div>
+<canvas width="890" height="390"></canvas>
 <div id="end"><b>Trillionaire</b><p>7 prompts. 25 seconds each.</p><p>How close to $1 trillion can you get?</p></div>
 <script src="../engine.js"></script><script src="../chart.js"></script>
 <script>
-const $=i=>document.getElementById(i),ctx=document.querySelector('canvas').getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k);
-const typed=(w,t,a)=>w.slice(0,Math.max(0,Math.floor((t-a)/.11)));
+const $=i=>document.getElementById(i),ctx=document.querySelector('canvas').getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k),M=p=>TR.money(TR.worth(p));
+const typed=(w,t,a)=>w.slice(0,Math.max(0,Math.floor((t-a)/.11+1e-6)));
+const strip=$('tape').firstElementChild;strip.innerHTML=[['Blue chip','1.48','#f08a83'],['Mid cap','3.27','#eda45f'],['Small cap','10.7','#e5cb62'],['Deep value','28.7','#5fcf9b'],['Unicorn','51.8','#fff']].map(([n,x,c])=>`<span><b style="color:${c}">${n}</b> <b class="g">▲ ×${x}</b></span>`).join('').repeat(4);
 function frame(t){
-  let box='',name='',say='',col='#9eaab2',pts=[0],shown=99,seed='reel';
+  let box='',row='',name='',col='#fff',pts=[0],shown=0;
   const fill=(a,p)=>{pts=[0,p];shown=9*ez((t-a)/.7)};
-  if(t<2){box=typed('Germany',t,.7)}
-  else if(t<4.4){box='Germany';name='Blue chip, ×1.48';col='#f08a83';say='Everyone says Germany.';fill(2,10)}
-  else if(t<6.2){box=typed('Latvia',t,5.1);say='Same prompt. Think rarer.'}
-  else{box='Latvia';name='Unicorn, ×51.8';col='#fff';say=t<8.4?'Almost nobody says Latvia.':'Now do that seven times.';
+  if(t<2)box=typed('Germany',t,.7);
+  else if(t<4.4){box='Germany';row='Order filled. The obvious answer.';name='Blue chip, ×1.48';col='#f08a83';fill(2,10)}
+  else if(t<6.2){box=typed('Latvia',t,5.1);row='Same prompt. Think rarer.'}
+  else{box='Latvia';name='Unicorn, ×51.8';row=t<8.4?'Order filled. The rare answer.':'Now do that seven times.';
     if(t<8.4)fill(6.2,100);else{pts=[0,100,200,300,400,500,600,700];shown=9+54*ez((t-8.4)/2)}}
-  const caret=t%.9<.5&&!name;$('box').textContent=box+(caret?'|':'');$('name').textContent=name;$('name').style.color=col;$('say').textContent=say;
-  $('out').style.transform='none';
-  const total=pts[pts.length-1],p=pts.length<2?0:total*Math.min(1,shown/(9*(pts.length-1)));
-  $('net').textContent=TR.money(TR.worth(p));
-  TRChart.draw(ctx,960,500,pts,{seed,shown,font:28});
+  $('box').textContent=box+(t%.9<.5&&!name?'|':'');$('fillrow').textContent=row;$('name').textContent=name;$('name').style.color=col;
+  strip.style.left=-t*70+'px';
+  const cs=TRChart.candles(pts,'reel'),n=Math.min(cs.length,shown),i=Math.min(cs.length-1,Math.floor(n)),done=n>=cs.length;
+  const p=!cs.length?0:done?pts[pts.length-1]:Math.max(0,cs[i].o+(cs[i].c-cs[i].o)*(n-i)),seen=cs.slice(0,Math.ceil(n)),w=TR.worth(p),pc=(w-1)*100;
+  $('net').textContent=M(p);$('chg').textContent=p?`▲ ${pc>=1e6?TR.money(pc).slice(1):pc.toLocaleString('en-CA',{maximumFractionDigits:0})}%`:'Unchanged';$('chg').style.color=p?'#5fcf9b':'#9eaab2';
+  $('ohlc').innerHTML=[['Open',0],['High',Math.max(0,p,...(done?seen:[]).map(c=>c.h))],['Low',Math.min(0,...seen.map(c=>c.l))],['Last',p]].map(([k,v])=>`${k}<b>${M(v)}</b>`).join('');
+  TRChart.draw(ctx,890,390,pts,{seed:'reel',shown,font:26,pro:true});
   $('end').style.display=t>=11?'block':'none';
 }
 frame(0);

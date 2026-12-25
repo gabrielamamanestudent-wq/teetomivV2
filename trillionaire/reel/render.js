@@ -13,12 +13,15 @@ def tick(t):
     for i in range(900): b[s+i]+=.22*math.exp(-i/140)*(random.random()*2-1)
 for w,a in((7,.7),(6,5.1)):
     for i in range(w): tick(a+.11*(i+1))
+def bell(t,n,v):
+    for i in range(n):
+        for k,(m,g) in enumerate(((1,1),(2.01,.65),(2.76,.55),(5.4,.28),(8.9,.13))): tone(t+i*.17,620*m,1.5/(k+1),v*g,5)
+bell(0,3,.10); bell(11,6,.12)
 t=0
 while t<11: tone(t,55,.3,.30,7); t+=.5
 for f in(196,185): tone(2+(196-f)*.012,f,.45,.22)
 for i,f in enumerate((523,659,784,1047)): tone(6.2+i*.09,f,.6,.17)
 for i in range(16): tone(8.4+i*.125,262*2**([0,2,4,7,9][i%5]/12+i//5),.3,.12)
-for f in(262,330,392,523,784): tone(11,f,2.8,.12,4)
 m=max(map(abs,b));w=wave.open(sys.argv[1],'wb');w.setparams((1,2,R,0,'NONE',''));w.writeframes(b''.join(struct.pack('<h',int(x/m*26000)) for x in b));w.close()`;
 (async () => {
   const browser = await chromium.launch();
