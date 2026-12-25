@@ -16,6 +16,10 @@ It is a plain static site with no build step and doesn't touch the golf app in t
 
 Run the tests with `node --test engine.test.js`.
 
+## Launch
+
+The game is locked until December 31, 2026, midnight in each player's time zone. Add `#preview` to the address to play early. The date is `EPOCH` in `engine.js`; the wording is in `app.js`.
+
 ## Before you edit
 
 - Adding, removing or reordering prompts changes which prompts fall on which day, and what a random game code loads. Adding answers to an existing prompt is safe.

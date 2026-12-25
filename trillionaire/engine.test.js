@@ -43,7 +43,7 @@ test('daily is stable and does not repeat inside a cycle', () => {
   assert.equal(new Set(seen).size, span * 7);
   assert.deepEqual(E.daily(P, 3), E.daily(P, 3));
   assert.equal(E.daily(P, -1).length, 7);
-  assert.equal(E.dayOf(new Date(2026, 11, 26, 23, 59)), 1);
+  assert.equal(E.dayOf(new Date(2027, 0, 1, 23, 59)), 1);
 });
 test('random codes replay the same game and avoid spoiling today', () => {
   const today = E.daily(P, 0), ids = new Set(today.map(p => p.id));

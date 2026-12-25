@@ -3,8 +3,8 @@
   const byId = new Map(P.map(p => [p.id, p])), calm = matchMedia('(prefers-reduced-motion: reduce)');
   TR.learn(P);
   const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem('tr:' + k)); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem('tr:' + k, JSON.stringify(v)); } catch {} },
+    get(k) { try { return JSON.parse(localStorage.getItem('tr2:' + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('tr2:' + k, JSON.stringify(v)); } catch {} },
   };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const dateText = (d, timeZone) => d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone });
@@ -44,7 +44,19 @@
     const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
     return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
   }
+  /* Locked until launch day, midnight local time. Add #preview to the address to play early. */
+  const locked = () => today() < 0 && location.hash !== '#preview';
   function menuNotes() {
+    const shut = locked();
+    for (const id of ['playDaily', 'playRandom', 'code']) $(id).disabled = shut;
+    $('codeForm').hidden = shut;
+    if (shut) {
+      const d = -today() - 1;
+      $('dailyNote').textContent = `Opens December 31. ${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${countdown()} to go.`;
+      $('randomNote').textContent = 'Random games open the same day.';
+      $('playDaily').textContent = $('playRandom').textContent = 'Opens December 31';
+      return;
+    }
     const d = load('daily'), r = load('random');
     $('dailyNote').textContent = d && d.done ? `You closed at ${TR.money(TR.worth(total(d)))}. Next game in ${countdown()}.`
       : d ? `You're on prompt ${Math.min(d.rounds.length + 1, 7)} of 7, and the clock is still running.` : `${dateText(new Date())}. The same seven prompts for everyone, one try a day.`;
@@ -192,7 +204,10 @@
   $('prices').tBodies[0].append(...row.map(([k, t]) => { const tr = el('tr'); tr.append(el('td', t.name, k), el('td', t.pts), el('td', times(t.pts))); return tr; }));
   if (/^[A-Za-z0-9._]{1,30}$/.test(TR_CONFIG.instagram)) { $('insta').href = 'https://www.instagram.com/' + TR_CONFIG.instagram + '/'; $('insta').textContent = 'Follow @' + TR_CONFIG.instagram + ' on Instagram'; $('insta').hidden = false; }
 
+  addEventListener('hashchange', menuNotesIfMenu);
+  function menuNotesIfMenu() { if (!game) menuNotes(); }
   function loadCode(raw) {
+    if (locked()) return;
     const c = TR.cleanCode(raw);
     if (!TR.validCode(c)) { $('codeMsg').textContent = 'Codes are five letters and numbers, like K7MPX.'; return; }
     $('code').value = ''; start('random', c, TR.random(P, c));

@@ -1,6 +1,6 @@
 /* Game rules: matching, scoring, picking prompts. No DOM in here. */
 (function (root) {
-  const ROUNDS = 7, SECONDS = 25, PENALTY = 5, EPOCH = Date.UTC(2026, 11, 25) / 864e5;
+  const ROUNDS = 7, SECONDS = 25, PENALTY = 5, EPOCH = Date.UTC(2026, 11, 31) / 864e5;
   const TIERS = {
     b: { name: 'Blue chip', pts: 10, sq: '🟥' }, m: { name: 'Mid cap', pts: 30, sq: '🟧' },
     s: { name: 'Small cap', pts: 60, sq: '🟨' }, v: { name: 'Deep value', pts: 85, sq: '🟩' },
