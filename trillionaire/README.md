@@ -1,6 +1,6 @@
 # Trillionaire
 
-A pixel art daily finance trivia game. A piggy in a hot-air balloon floats from the street to the moon as your net worth grows. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
+A pixel art daily finance trivia game. A bull rides a hot-air balloon toward the moon as your net worth grows. Miss a prompt and a bear drags it down. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
 
 It is a plain static site with no build step and doesn't touch the golf app in this repo. Open `index.html`, or put this folder on any static host.
 

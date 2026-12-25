@@ -8,15 +8,15 @@
   };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const dateText = (d, timeZone) => d.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone });
-  const times = pts => '×' + (n => n >= 10 ? n.toFixed(1) : n.toFixed(2))(TR.worth(pts));
+  const times = pts => (pts < 0 ? '÷' : '×') + (n => n >= 10 ? n.toFixed(1) : n.toFixed(2))(TR.worth(Math.abs(pts)));
 
   /* game = { mode, key, ids, rounds: [{ said, name, tier }], deadline, done } */
-  let game = null, held = {}, anim = null, shownPts = 0, nextAt = 0;
+  let game = null, held = {}, anim = null, shownPts = 0, growl = 0, nextAt = 0;
   const today = () => TR.dayOf(new Date());
   const valid = g => !!(g && Array.isArray(g.ids) && g.ids.length === TR.ROUNDS && g.ids.every(i => byId.has(i)) && Array.isArray(g.rounds) && g.rounds.length <= TR.ROUNDS && g.rounds.every(r => r && T[r.tier]));
   const load = mode => { const g = held[mode] || store.get(mode); return valid(g) && (mode === 'random' || g.key === today()) ? g : null; };
   const save = () => { held[game.mode] = game; store.set(game.mode, game); };
-  const sums = g => g.rounds.reduce((a, r) => (a.push(a[a.length - 1] + T[r.tier].pts), a), [0]);
+  const sums = g => g.rounds.reduce((a, r) => (a.push(TR.add(a[a.length - 1], r.tier)), a), [0]);
   const total = g => { const s = sums(g); return s[s.length - 1]; };
   const stats = () => Object.assign({ played: 0, streak: 0, last: null, best: 0, rPlayed: 0, rBest: 0 }, held.stats || store.get('stats'));
 
@@ -45,7 +45,7 @@
     return [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
   }
   /* Locked until launch day, midnight local time. Add #preview to the address to play early. */
-  const locked = () => today() < 0 && location.hash !== '#preview';
+  const locked = () => today() < 0 && !TR_CONFIG.preview && location.hash !== '#preview';
   function menuNotes() {
     const shut = locked();
     for (const id of ['playDaily', 'playRandom', 'code']) $(id).disabled = shut;
@@ -112,7 +112,7 @@
     const hit = TR.match(prompt(), said);
     if (hit) return settle({ said, name: hit.name, tier: hit.tier });
     game.deadline -= TR.PENALTY * 1000; save();
-    $('reject').textContent = `“${said}” isn't on our list. 5 seconds lost, try another.`; play('reject');
+    $('reject').textContent = `“${said}” isn't on our list. 5 seconds lost, try another.`; growl = performance.now() + 1200; play('reject');
     $('answer').select(); tick();
   }
   function settle(r) {
@@ -134,7 +134,7 @@
     $('round').textContent = `Prompt ${i + 1} of ${TR.ROUNDS}`; $('secs').textContent = ''; $('fill').style.width = '0';
     $('prompt').textContent = p.q; $('order').hidden = true; $('reject').textContent = '';
     const out = [];
-    if (r.tier === 'x') out.push(el('p', 'Out of time', 'big x'), el('p', `You stay at ${TR.money(TR.worth(s[i]))}.`));
+    if (r.tier === 'x') out.push(el('p', 'Out of time', 'big x'), el('p', s[i] ? `The bear drags you from ${TR.money(TR.worth(s[i]))} down to ${TR.money(TR.worth(s[i + 1]))}.` : "The bear showed up, but you can't fall below $1."));
     else out.push(el('p', r.name, 'big'), el('p', `${t.name}, ${times(t.pts)}`, r.tier), el('p', `${TR.money(TR.worth(s[i]))} is now ${TR.money(TR.worth(s[i + 1]))}.`));
     if (r.tier !== 'u') {
       const rare = TR.index(p).list.filter(a => a.tier === 'u').slice(0, 3).map(a => a.name);
@@ -181,7 +181,7 @@
       return li;
     }).reverse());
   }
-  const net = pts => { $('net').textContent = TR.money(TR.worth(pts)); };
+  const net = pts => { $('net').textContent = TR.money(TR.worth(Math.abs(pts))); };
 
   /* Scene */
   function paint() {
@@ -191,7 +191,7 @@
     shownPts = to;
     if (anim) { const k = (now - anim.t0) / 1300; if (k >= 1) anim = null; else shownPts = anim.from + (to - anim.from) * k * k * (3 - 2 * k); }
     const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
-    TRScene.draw(x, w, h, { pts: shownPts, t: calm.matches ? 0 : now / 1000, scale: wide && h > 640 ? 4 : 3, x: wide ? (game ? .74 : .9) : .7, shop: wide ? .04 : .03, hold: wide ? .16 : .04, fire: !!anim && to > anim.from, marks: !!game, font: wide ? 22 : 18 });
+    TRScene.draw(x, w, h, { pts: shownPts, t: calm.matches ? 0 : now / 1000, scale: wide && h > 640 ? 4 : 3, x: wide ? (game ? .74 : .9) : .7, shop: wide ? .04 : .03, hold: wide ? .16 : .04, fire: !!anim && to > anim.from, bear: !!game && (now < growl || (game.rounds.length > 0 && game.rounds[game.rounds.length - 1].tier === 'x')), marks: !!game, font: wide ? 22 : 18 });
   }
   let last = 0;
   function loop(now) { requestAnimationFrame(loop); if (now - last > (anim ? 30 : 80) && !(calm.matches && !anim)) { last = now; paint(); } }

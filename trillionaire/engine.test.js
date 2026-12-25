@@ -37,6 +37,9 @@ test('scoring runs from $1 to $1T', () => {
   assert.equal(E.money(999999), '$1.00M');
   assert.equal(E.money(1480), '$1.48K');
 });
+test('a miss costs 30 points and stops at $1', () => {
+  assert.equal(E.add(100, 'x'), 70); assert.equal(E.add(10, 'x'), 0); assert.equal(E.add(0, 'u'), 100);
+});
 test('daily is stable and does not repeat inside a cycle', () => {
   const span = Math.floor(P.length / 7), seen = [];
   for (let d = 0; d < span; d++) seen.push(...E.daily(P, d).map(p => p.id));

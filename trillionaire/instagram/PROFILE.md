@@ -21,7 +21,7 @@ Out December 31 🚀
 
 **Reel 1: the euro (ready to post)**
 
-Name a country that uses the euro. If you said Germany, you made 48 cents 🐷
+Name a country that uses the euro. If you said Germany, you made 48 cents 🐂
 
 7 prompts, 25 seconds each, and the rarer your answer, the higher you fly. What did you say first?
 
@@ -29,7 +29,7 @@ Trillionaire is out December 31. Follow so you don't miss it.
 
 #trivia #dailygame #finance #pixelart #indiegame
 
-**Slideshow: how to play (ready to post, slide-1 to slide-7)**
+**Slideshow: how to play (ready to post, slide-1 to slide-8)**
 
 How to turn $1 into $1 trillion 🎈 Swipe to see how it works.
 

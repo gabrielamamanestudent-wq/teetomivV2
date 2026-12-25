@@ -19,14 +19,15 @@ body>*{position:absolute}canvas{left:0;top:0}
 const $=i=>document.getElementById(i),ctx=document.querySelector('canvas').getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k);
 const typed=(w,t,a)=>w.slice(0,Math.max(0,Math.floor((t-a)/.11+1e-6)));
 function frame(t){
-  let box='',name='',col='#6d5366',p=0,fire=false;
+  let box='',name='',col='#6d5366',p=0,fire=false,bear=false;
   if(t<2)box=typed('Germany',t,.7);
   else if(t<4.4){box='Germany';name='Blue chip. Too obvious.';col='#b3352f';p=10*ez((t-2)/.8);fire=t<2.8}
-  else if(t<6.2){box=typed('Latvia',t,5.1);name='Think rarer.';p=10*(1-ez((t-4.4)/.6))}
-  else{box='Latvia';col='#8430a8';name=t<8.4?'Unicorn! ×51.8':'Now do that seven times.';p=t<8.4?100*ez((t-6.2)/1.1):100+600*ez((t-8.4)/2.2);fire=t<7.3||t>8.4&&t<10.6}
-  $('box').textContent=box+(t%.9<.5&&(t<2||t>=4.4&&t<6.2)?'_':'');$('name').textContent=name;$('name').style.color=col;$('net').lastChild.textContent=TR.money(TR.worth(p));
-  const end=t>=11;$('net').style.display=end?'none':'flex';$('ask').style.display=end?'none':'block';$('logo').style.display=$('end').style.display=end?'block':'none';
-  TRScene.draw(ctx,1080,1920,{pts:p,t,scale:8,x:.62,shop:-.12,hold:.07,fire,marks:!end,font:52});
+  else if(t<6.2){bear=true;name='Too slow? Bear market.';col='#b3352f';p=10*(1-ez((t-4.5)/.8))}
+  else if(t<7.3){box=typed('Latvia',t,6.3);name='Think rarer.'}
+  else{box='Latvia';col='#8430a8';name=t<9.5?'Unicorn! ×51.8':'Now do that seven times.';p=t<9.5?100*ez((t-7.3)/1.1):100+600*ez((t-9.5)/2.2);fire=t<8.4||t>9.5&&t<11.7}
+  $('box').textContent=box+(t%.9<.5&&(t<2||t>=6.2&&t<7.3)?'_':'');$('name').textContent=name;$('name').style.color=col;$('net').lastChild.textContent=TR.money(TR.worth(p));
+  const end=t>=12.1;$('net').style.display=end?'none':'flex';$('ask').style.display=end?'none':'block';$('logo').style.display=$('end').style.display=end?'block':'none';
+  TRScene.draw(ctx,1080,1920,{pts:p,t,scale:8,x:.62,shop:-.12,hold:.07,fire,bear,marks:!end,font:52});
 }
 frame(0);
 </script></body></html>

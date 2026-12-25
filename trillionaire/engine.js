@@ -4,8 +4,10 @@
   const TIERS = {
     b: { name: 'Blue chip', pts: 10, sq: '🟥' }, m: { name: 'Mid cap', pts: 30, sq: '🟧' },
     s: { name: 'Small cap', pts: 60, sq: '🟨' }, v: { name: 'Deep value', pts: 85, sq: '🟩' },
-    u: { name: 'Unicorn', pts: 100, sq: '🦄' }, x: { name: 'No fill', pts: 0, sq: '⬛' },
+    u: { name: 'Unicorn', pts: 100, sq: '🦄' }, x: { name: 'Bear', pts: -30, sq: '🐻' },
   };
+  /* A missed prompt loses points, but nobody drops below the $1 start. */
+  const add = (total, tier) => Math.max(0, total + TIERS[tier].pts);
   const worth = pts => Math.pow(10, 12 * pts / (ROUNDS * 100));
 
   const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -101,6 +103,6 @@
     }
     return '$' + n.toFixed(2);
   }
-  const api = { EPOCH, ROUNDS, SECONDS, PENALTY, TIERS, worth, norm, loose, index, learn, match, dayOf, daily, random, newCode, cleanCode, validCode, money, rng };
+  const api = { EPOCH, ROUNDS, SECONDS, PENALTY, TIERS, add, worth, norm, loose, index, learn, match, dayOf, daily, random, newCode, cleanCode, validCode, money, rng };
   if (typeof module !== 'undefined') module.exports = api; else root.TR = api;
 })(this);
