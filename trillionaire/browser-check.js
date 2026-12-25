@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  await p.goto('http://localhost:8123/');await p.clock.runFor(500);await wide(p);await p.screenshot({path:S+'menu.png',fullPage:true});
  await p.click('#playDaily');await p.clock.runFor(300);
  await p.fill('#answer','qqqqqqq');await p.keyboard.press('Enter');assert.match(await p.textContent('#reject'),/isn't on our list/);
- await p.clock.runFor(1000);assert.match(await p.textContent('#secs'),/0:(18|19)/);await p.screenshot({path:S+'ask.png'});
+ await p.clock.runFor(1000);assert.match(await p.textContent('#secs'),/0:(23|24)/);await p.screenshot({path:S+'ask.png'});
  await ans(p,'u');assert.equal(await p.textContent('#net'),'$51.79');
  await p.keyboard.press('Enter');assert.equal(await p.isHidden('#order'),true,'held enter must not skip');
  await p.clock.runFor(1200);await p.screenshot({path:S+'fill.png'});
@@ -46,10 +46,13 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  const l=await mk({viewport:{width:390,height:844}});await l.clock.install({time:new Date(2026,11,30,23,59,50)});await l.goto('http://localhost:8123/');await l.clock.runFor(1100);assert.ok(await l.isDisabled('#playDaily')&&await l.isDisabled('#playRandom'));await l.screenshot({path:S+'locked.png'});console.log(await l.textContent('#dailyNote'));await l.clock.runFor(12000);assert.ok(await l.isEnabled('#playDaily'));await l.click('#playDaily');assert.ok(await l.isVisible('#prompt'));
  // storage blocked
  const x=await mk({viewport:{width:900,height:700}});await x.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('no')}}));await x.goto('http://localhost:8123/#preview');await x.click('#playDaily');await ans(x,'u');await x.waitForTimeout(500);await x.click('#home');assert.match(await x.textContent('#playDaily'),/Resume/);
- // holding Enter on a wrong answer is charged once; two tabs count one daily game once
+ // holding Enter on a wrong answer costs no time; two tabs count one daily game once
  const h=await mk({viewport:{width:900,height:700}});await h.goto('http://localhost:8123/#preview');await h.click('#playRandom');await h.fill('#answer','qqqqqq');
- for(let i=0;i<5;i++)await h.keyboard.down('Enter');await h.keyboard.up('Enter');assert.ok(+(await h.textContent('#secs')).slice(2)>=17,'held Enter overcharged');
- await h.click('#home');const h2=await h.context().newPage();h2.on('pageerror',e=>errs.push(e.message));await h2.goto('http://localhost:8123/#preview');
+ for(let i=0;i<5;i++)await h.keyboard.down('Enter');await h.keyboard.up('Enter');assert.ok(+(await h.textContent('#secs')).slice(2)>=22,'wrong answers must be free');
+ await h.click('#home');
+ // a good answer still in the box at the bell counts
+ const z=await mk({viewport:{width:390,height:844}});await z.clock.install({time:new Date(2027,0,2,9)});await z.goto('http://localhost:8123/');await z.click('#playDaily');{const q=await z.textContent('#prompt');await z.fill('#answer',P.find(y=>y.q===q).t.u.split(';')[0].split('=')[0])}await z.clock.runFor(26000);assert.equal(await z.textContent('#net'),'$51.79');
+ const h2=await h.context().newPage();h2.on('pageerror',e=>errs.push(e.message));await h2.goto('http://localhost:8123/#preview');
  await h.click('#playDaily');await h2.waitForTimeout(200);await h2.click('#playDaily');
  for(let i=0;i<7;i++){const t=i%2?h:h2,o=i%2?h2:h;await t.bringToFront();await ans(t,'b');await t.waitForTimeout(450);await o.waitForFunction(n=>document.querySelectorAll('#trades li').length===n,i+1);await t.click('#next');if(i<6)await o.waitForFunction(()=>!document.querySelector('#order').hidden)}
  const st=await h.evaluate(()=>JSON.parse(localStorage.getItem('tr2:stats')));assert.equal(st.played,1);assert.equal(st.streak,1);

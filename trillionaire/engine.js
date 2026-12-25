@@ -1,6 +1,6 @@
 /* Game rules: matching, scoring, picking prompts. No DOM in here. */
 (function (root) {
-  const ROUNDS = 7, SECONDS = 25, PENALTY = 5, EPOCH = Date.UTC(2026, 11, 31) / 864e5;
+  const ROUNDS = 7, SECONDS = 25, EPOCH = Date.UTC(2026, 11, 31) / 864e5;
   const TIERS = {
     b: { name: 'Blue chip', pts: 10, sq: '🟥' }, m: { name: 'Mid cap', pts: 30, sq: '🟧' },
     s: { name: 'Small cap', pts: 60, sq: '🟨' }, v: { name: 'Deep value', pts: 85, sq: '🟩' },
@@ -83,17 +83,21 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  /* Four everyday prompts (level 1) with three finance ones (level 2) in between. */
+  const mix = (easy, mid) => [easy[0], mid[0], easy[1], mid[1], easy[2], mid[2], easy[3]];
+  const level = (prompts, n) => prompts.filter(p => p.level === n);
   /* Day 0 is launch day. The viewer's own calendar date decides which game is today's. */
   const dayOf = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH;
   const mod = (a, n) => (a % n + n) % n;
+  const cycle = prompts => Math.floor(Math.min(level(prompts, 1).length / 4, level(prompts, 2).length / 3));
   function daily(prompts, day) {
-    const span = Math.floor(prompts.length / ROUNDS), cyc = Math.floor(day / span), at = mod(day, span) * ROUNDS;
-    return shuffle(prompts, 'daily-' + cyc).slice(at, at + ROUNDS);
+    const E = level(prompts, 1), M = level(prompts, 2), span = cycle(prompts), cyc = Math.floor(day / span), at = mod(day, span);
+    return mix(shuffle(E, 'daily-' + cyc).slice(at * 4, at * 4 + 4), shuffle(M, 'daily-' + cyc).slice(at * 3, at * 3 + 3));
   }
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   const validCode = s => s.length === 5 && [...s].every(c => ABC.includes(c));
-  const random = (prompts, code) => shuffle(prompts, 'random-' + code).slice(0, ROUNDS);
+  const random = (prompts, code) => mix(shuffle(level(prompts, 1), 'random-' + code), shuffle(level(prompts, 2), 'random-' + code));
   function newCode(prompts, avoid, rand = Math.random) {
     const no = new Set((avoid || []).map(p => p.id)); let c;
     for (let i = 0; i < 200; i++) {
@@ -109,6 +113,6 @@
     }
     return '$' + n.toFixed(2);
   }
-  const api = { EPOCH, ROUNDS, SECONDS, PENALTY, TIERS, add, worth, norm, loose, index, learn, match, dayOf, daily, random, newCode, cleanCode, validCode, money, rng };
+  const api = { EPOCH, ROUNDS, SECONDS, TIERS, add, worth, norm, loose, index, learn, match, dayOf, cycle, daily, random, newCode, cleanCode, validCode, money, rng };
   if (typeof module !== 'undefined') module.exports = api; else root.TR = api;
 })(this);

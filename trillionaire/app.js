@@ -12,7 +12,7 @@
   const times = pts => (pts < 0 ? '÷' : '×') + (n => n >= 10 ? n.toFixed(1) : n.toFixed(2))(TR.worth(Math.abs(pts)));
 
   /* game = { mode, key, ids, rounds: [{ said, name, tier }], deadline, done } */
-  let game = null, missed = '', anim = null, shownPts = 0, growl = 0, nextAt = 0;
+  let game = null, anim = null, shownPts = 0, nextAt = 0;
   const today = () => TR.dayOf(new Date());
   const valid = g => !!(g && Array.isArray(g.ids) && g.ids.length === TR.ROUNDS && g.ids.every(i => byId.has(i)) && Array.isArray(g.rounds) && g.rounds.length <= TR.ROUNDS && g.rounds.every(r => r && T[r.tier]));
   const load = mode => { const g = store.get(mode); return valid(g) && (mode === 'random' || g.key === today()) ? g : null; };
@@ -96,7 +96,6 @@
   }
   const prompt = () => byId.get(game.ids[game.rounds.length]);
   function ask() {
-    missed = '';
     if (!game.deadline) { game.deadline = Date.now() + TR.SECONDS * 1000; save(); }
     $('round').textContent = `Prompt ${game.rounds.length + 1} of ${TR.ROUNDS}`;
     $('prompt').textContent = prompt().q;
@@ -108,7 +107,11 @@
   function tick() {
     if (!game || !game.deadline) return;
     const left = (game.deadline - Date.now()) / 1000;
-    if (left <= 0) return settle({ said: '', name: '', tier: 'x' });
+    if (left <= 0) {
+      /* A good answer still in the box at the bell counts. */
+      const said = $('answer').value.trim(), hit = said && TR.match(prompt(), said);
+      return settle(hit ? { said, name: hit.name, tier: hit.tier } : { said: '', name: '', tier: 'x' });
+    }
     const n = Math.min(TR.SECONDS, Math.ceil(left));
     $('secs').textContent = '0:' + String(n).padStart(2, '0'); $('fill').style.width = Math.min(100, left / TR.SECONDS * 100) + '%';
     document.querySelector('.clock').classList.toggle('low', n <= 7);
@@ -121,10 +124,7 @@
     if (sync()) return;
     const hit = TR.match(prompt(), said);
     if (hit) return settle({ said, name: hit.name, tier: hit.tier });
-    /* Sending the same wrong answer again, or holding Enter, is only charged once. */
-    if (TR.norm(said) === missed) { $('answer').select(); return; }
-    missed = TR.norm(said); game.deadline -= TR.PENALTY * 1000; save();
-    $('reject').textContent = `“${said}” isn't on our list. 5 seconds lost, try another.`; growl = performance.now() + 1200; setTimeout(paint, 1250); paint(); play('reject');
+    $('reject').textContent = `“${said}” isn't on our list. Try another.`; play('reject');
     $('answer').select(); tick();
   }
   function settle(r) {
@@ -204,7 +204,7 @@
     shownPts = to;
     if (anim) { const k = (now - anim.t0) / 1300; if (k >= 1) anim = null; else shownPts = anim.from + (to - anim.from) * k * k * (3 - 2 * k); }
     const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
-    TRScene.draw(x, w, h, { pts: shownPts, t: calm.matches ? 0 : now / 1000, scale: wide && h > 640 ? 4 : 3, x: wide ? (game ? .74 : .9) : .7, shop: wide ? .04 : .03, hold: wide ? .16 : .04, fire: !!anim && to > anim.from, bear: !!game && (now < growl || (game.rounds.length > 0 && game.rounds[game.rounds.length - 1].tier === 'x')), marks: !!game, font: wide ? 22 : 18 });
+    TRScene.draw(x, w, h, { pts: shownPts, t: calm.matches ? 0 : now / 1000, scale: wide && h > 640 ? 4 : 3, x: wide ? (game ? .74 : .9) : .7, shop: wide ? .04 : .03, hold: wide ? .16 : .04, fire: !!anim && to > anim.from, bear: !!game && game.rounds.length > 0 && game.rounds[game.rounds.length - 1].tier === 'x', marks: !!game, font: wide ? 22 : 18 });
   }
   let last = 0;
   function loop(now) { requestAnimationFrame(loop); if (now - last > (anim ? 30 : 80) && !(calm.matches && !anim)) { last = now; paint(); } }

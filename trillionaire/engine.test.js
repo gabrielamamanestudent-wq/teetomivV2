@@ -47,18 +47,20 @@ test('a miss costs 30 points and stops at $1', () => {
   assert.equal(E.add(100, 'x'), 70); assert.equal(E.add(10, 'x'), 0); assert.equal(E.add(0, 'u'), 100);
 });
 test('daily is stable and does not repeat inside a cycle', () => {
-  const span = Math.floor(P.length / 7), seen = [];
+  const span = E.cycle(P), seen = [];
+  assert.ok(span >= 7);
   for (let d = 0; d < span; d++) seen.push(...E.daily(P, d).map(p => p.id));
   assert.equal(new Set(seen).size, span * 7);
   assert.deepEqual(E.daily(P, 3), E.daily(P, 3));
   assert.equal(E.daily(P, -1).length, 7);
+  for (let d = -9; d < 60; d++) assert.deepEqual(E.daily(P, d).map(p => p.level), [1, 2, 1, 2, 1, 2, 1]);
   assert.equal(E.dayOf(new Date(2027, 0, 1, 23, 59)), 1);
 });
 test('random codes replay the same game and avoid spoiling today', () => {
   const today = E.daily(P, 0), ids = new Set(today.map(p => p.id));
   for (let i = 0; i < 300; i++) {
     const c = E.newCode(P, today), g = E.random(P, c);
-    assert.ok(E.validCode(c)); assert.equal(new Set(g).size, 7);
+    assert.ok(E.validCode(c)); assert.equal(new Set(g).size, 7); assert.ok(g.every(p => p.level < 3));
     assert.ok(!g.some(p => ids.has(p.id)));
   }
   assert.equal(E.validCode(E.cleanCode('ab c')), false);

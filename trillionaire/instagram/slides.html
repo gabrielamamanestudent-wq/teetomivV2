@@ -21,7 +21,7 @@ const SLIDES=[
  [100,net(100)+`<div class="card"><h1>Rare answers fly</h1><div class="box"><span>Latvia</span><span style="color:${C.u}">${pay(100)}</span></div><p>Same prompt. Way more money.</p></div>`],
  [70,net(70)+`<div class="card"><h1>Too slow? Here comes the bear</h1><p style="line-height:1.12">Run out of time and you drop<br>from $51.79 to $15.85.</p></div>`,1],
  [330,`<div class="card"><h1>What each one pays</h1>`+Object.entries(TR.TIERS).filter(([k])=>C[k]).map(([k,t])=>`<div class="row pay" style="color:${C[k]}"><span>${t.name}</span><span>${pay(t.pts)}</span></div>`).join('')+`</div>`],
- [520,`<div class="card"><h1>7 prompts a day</h1><p style="line-height:1.12">Everyone gets the same seven.<br>One try a day, plus random games.<br>Not on the list? You lose 5 seconds.</p></div>`],
+ [520,`<div class="card"><h1>7 prompts a day</h1><p style="line-height:1.12">Everyone gets the same seven.<br>One try a day, plus random games.<br>Wrong guesses are free. Try again.</p></div>`],
  [700,`<div class="card" style="text-align:center"><p style="margin-bottom:14px">Your turn</p><h1>Name a Monopoly property</h1><p>Comment your answer and<br>we'll tell you what it pays.</p><p style="margin-top:20px;color:#13703f;font-size:82px">Out December 31</p></div>`]];
 function show(i){const [p,h,bear]=SLIDES[i];document.getElementById('c').innerHTML=h;TRScene.draw(document.querySelector('canvas').getContext('2d'),1080,1350,{pts:p,t:1.2,scale:6,x:.62,shop:-.02,hold:.04,fire:p>0&&!bear,bear:!!bear,marks:false});
  const e=document.getElementById('c').getBoundingClientRect(),o=[...document.querySelectorAll('#c *')].filter(n=>n.scrollWidth>n.clientWidth+1&&n.clientWidth).length;return [i+1,Math.round(e.bottom),o]}

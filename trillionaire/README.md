@@ -23,6 +23,7 @@ The game is locked until December 31, 2026, midnight in each player's time zone.
 ## Before you edit
 
 - Adding, removing or reordering prompts changes which prompts fall on which day, and what a random game code loads. Adding answers to an existing prompt is safe.
-- 57 prompts give 8 days of daily games before prompts start coming back in a new mix.
+- Each game is 4 everyday prompts and 3 finance ones, set by the two lists at the end of `prompts.js`. That gives 7 days of daily games before prompts come back in a new mix. Prompts on neither list are too niche and aren't used.
+- Wrong guesses are free. Only running out of time costs money.
 - Rarity is hand-set. There is no server, so it isn't measured from players, and records live in each player's browser.
 - Lists such as Treasury Secretaries, Fed chairs and euro countries need a check when the real world changes.
