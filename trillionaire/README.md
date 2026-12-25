@@ -2,7 +2,7 @@
 
 A pixel art daily finance trivia game. A bull rides a hot-air balloon toward the moon as your net worth grows. Miss a prompt and a bear drags it down. Seven "Name a..." prompts, 25 seconds each. Rare answers multiply your net worth more, from $1 up to $1 trillion.
 
-It is a plain static site with no build step and doesn't touch the golf app in this repo. Open `index.html`, or put this folder on any static host.
+It is a plain static site with no build step. Open `index.html`, or put this folder on any static host.
 
 | File | What it holds |
 | --- | --- |
@@ -19,6 +19,10 @@ Run the rule tests with `node --test engine.test.js`, and a full playthrough in 
 ## Launch
 
 The game is locked until December 31, 2026, midnight in each player's time zone. Add `#preview` to the address to play early. The date is `EPOCH` in `engine.js`; the wording is in `app.js`.
+
+## Past games
+
+Every daily game since December 31, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so there is no server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
 
 ## Before you edit
 

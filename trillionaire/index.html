@@ -39,6 +39,11 @@
           <p id="codeMsg" role="status"></p>
         </form>
       </article>
+      <article class="wide">
+        <h2>Past games</h2>
+        <p id="pastNote"></p>
+        <button id="openPast" type="button">Pick a past game</button>
+      </article>
     </div>
   </section>
   <section class="info">
@@ -58,7 +63,18 @@
       </ul>
       <h2>Your record</h2>
       <dl id="stats"></dl>
+      <button id="shareStats" type="button">Share your record</button>
+      <p id="statsMsg" role="status"></p>
     </div>
+  </section>
+</main>
+
+<main id="past" hidden>
+  <section class="card">
+    <h1>Past games</h1>
+    <p>Play any day you missed, or go for a better score. These don't change your streak.</p>
+    <ol id="days"></ol>
+    <button id="pastBack" type="button">Back to menu</button>
   </section>
 </main>
 
