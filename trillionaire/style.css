@@ -6,7 +6,7 @@ h1,h2,p,ul,dl,dd{margin:0}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:700;font-stretch:112%;text-wrap:balance}
 h2{font-size:20px;line-height:1.2;font-weight:700}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:0 16px;font-weight:600}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:2px;padding:0 16px;font-weight:600}
 button:hover{border-color:var(--dim)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .go{background:var(--up);border-color:var(--up);color:#07140e;min-height:52px;font-size:17px;font-weight:700}
@@ -23,8 +23,8 @@ th:last-child,td:last-child{text-align:right;padding-right:0}
 .b{color:#f08a83}.m{color:#eda45f}.s{color:#e5cb62}.v{color:#5fcf9b}.u{color:#fff}.x{color:var(--dim)}
 
 header{display:flex;align-items:center;gap:16px;padding:6px max(16px,3vw)}
-.mark{border:0;background:none;padding:0;font-size:20px;font-weight:800;font-stretch:120%}
-#where{margin-left:auto;color:var(--dim);font-size:15px}
+.mark{flex:none;border:0;background:none;padding:0;font-size:20px;font-weight:800;font-stretch:120%}
+#where{white-space:nowrap;margin-left:auto;color:var(--dim);font-size:15px}
 #insta{color:var(--ink);font-size:15px;font-weight:600;padding:10px 0}
 #tape{border-block:1px solid var(--line);background:#0c0f12;overflow:hidden;white-space:nowrap;font-size:14px;line-height:34px}
 #tape div{display:inline-block;animation:tape 60s linear infinite}
@@ -54,9 +54,14 @@ header{display:flex;align-items:center;gap:16px;padding:6px max(16px,3vw)}
 #floor{grid-column:1;grid-row:1;padding:16px 0 0 max(16px,3vw)}
 #ticket{grid-column:2;grid-row:1/4;background:var(--panel);border-left:1px solid var(--line);padding:20px max(16px,2vw) 28px;display:flex;flex-direction:column;gap:14px}
 #log{grid-column:1;grid-row:2;padding:18px 24px 34px max(16px,3vw)}
-#chart{width:100%;height:clamp(240px,46vh,480px);display:block}
-.net{display:flex;align-items:baseline;gap:12px}.net span{color:var(--dim)}
-.net b{font-size:clamp(30px,4vw,44px);line-height:1.1;font-stretch:112%}
+#chart{touch-action:pan-y;cursor:crosshair;width:100%;height:clamp(240px,46vh,480px);display:block}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding-right:max(16px,2vw);margin-bottom:8px}
+.quote p span{color:var(--dim)}#market{font-size:14px;color:var(--dim);white-space:pre}
+#market::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:7px}#market.shut::before{background:var(--down)}
+.price b{font-size:clamp(30px,3.6vw,42px);line-height:1.1;margin-right:8px}.quote #change{font-weight:600;white-space:nowrap}.quote #change.v{color:#5fcf9b}
+.price{grid-column:1/3}#ohlc{grid-column:1/3;display:flex;flex-wrap:wrap;gap:0 18px;font-size:14px}#ohlc div,#terms div{display:flex;gap:6px}#ohlc dt,#terms dt{color:var(--dim)}#ohlc dd{font-weight:600}
+#terms{display:flex;flex-wrap:wrap;gap:2px 20px;border-block:1px solid var(--line);padding:9px 0;font-size:15px}#terms dd{font-weight:600}
+#sound{min-height:44px;border:0;background:none;padding:0;font-size:14px;font-weight:500;color:var(--dim);white-space:nowrap}#sound:hover{color:var(--ink)}
 .clock{display:flex;justify-content:space-between;align-items:baseline;color:var(--dim)}
 .clock b{font-size:30px;line-height:1;color:var(--ink)}
 .bar{height:6px;background:#0c0f12;border-radius:3px;overflow:hidden}
@@ -69,7 +74,7 @@ header{display:flex;align-items:center;gap:16px;padding:6px max(16px,3vw)}
 #result{display:grid;gap:10px}#result:empty{display:none}
 #result .big{font-size:36px;font-weight:800;line-height:1.05;font-stretch:112%}
 #result .dim{color:var(--dim)}
-#log td:nth-child(3){font-weight:600;white-space:nowrap}
+#log td:nth-child(4){font-weight:600;white-space:nowrap}#log td:first-child{color:var(--dim)}
 #log td:last-child{font-weight:600;white-space:nowrap}
 .acts{display:grid;gap:10px;margin-top:6px}
 textarea{width:100%;font:inherit;background:#0c0f12;color:inherit;border:1px solid var(--line);border-radius:4px;padding:10px}
@@ -80,7 +85,7 @@ footer p{max-width:80ch}
   #game{display:flex;flex-direction:column}
   #ticket{order:0;border:0;border-bottom:1px solid var(--line);padding:14px 16px 18px;gap:10px}
   #floor{order:1;padding:14px 0 0 16px}#log{order:2;padding:18px 16px 30px}
-  #chart{height:260px}
+  #chart{height:270px}#log th:first-child,#log td:first-child{display:none}
   #order{grid-template-columns:minmax(0,1fr) auto}
   .info{grid-template-columns:minmax(0,1fr)}
 }
@@ -92,7 +97,8 @@ footer p{max-width:80ch}
   #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   #log thead{display:none}
   #log tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:9px 0}
-  #log td{border:0;padding:0}#log td:first-child{color:var(--dim);font-size:14px;grid-column:1/3}
-  #log td:nth-child(3){grid-column:1;grid-row:3;font-size:14px}#log td:last-child{grid-column:2;grid-row:2/4}
+  #log td{border:0;padding:0}#log td:nth-child(2){color:var(--dim);font-size:14px;grid-column:1/3}
+  #log td:nth-child(4){grid-column:1;grid-row:3;font-size:14px}#log td:last-child{grid-column:2;grid-row:2/4}
 }
+@media(max-width:380px){header{gap:10px}.mark{font-size:18px}.quote p:first-child span{display:none}#ohlc{gap:0 12px;font-size:13px}#terms{gap:2px 12px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#tape div{animation:none}}

@@ -15,6 +15,7 @@
 <header>
   <button id="home" class="mark" type="button" aria-label="Trillionaire, back to menu">Trillionaire</button>
   <span id="where"></span>
+  <button id="sound" type="button"></button>
   <a id="insta" hidden rel="noopener" target="_blank"></a>
 </header>
 <div id="tape" aria-hidden="true"><div></div></div>
@@ -69,6 +70,7 @@
     <div class="clock"><span id="round"></span><b id="secs" role="timer"></b></div>
     <div class="bar"><i id="fill"></i></div>
     <h1 id="prompt"></h1>
+    <dl id="terms"><div><dt>Side</dt><dd>Buy</dd></div><div><dt>Type</dt><dd>Market</dd></div><div><dt>Pays</dt><dd>×1.48 to ×51.8</dd></div></dl>
     <form id="order">
       <label for="answer" class="sr">Your answer</label>
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type one answer">
@@ -79,12 +81,17 @@
     <button id="next" class="go" type="button" hidden>Next prompt</button>
   </section>
   <section id="floor">
-    <div class="net"><span>Net worth</span><b id="net"></b></div>
+    <div class="quote">
+      <p><b>YOU/USD</b> <span>Your net worth</span></p>
+      <p id="market"></p>
+      <p class="price"><b id="net"></b> <span id="change"></span></p>
+      <dl id="ohlc"></dl>
+    </div>
     <canvas id="chart" role="img" aria-label="Candlestick chart of your net worth"></canvas>
   </section>
   <section id="log">
     <h2>Trades</h2>
-    <table><thead><tr><th>Prompt</th><th>Your answer</th><th>Rating</th><th>Net worth</th></tr></thead><tbody id="trades"></tbody></table>
+    <table><thead><tr><th>Time</th><th>Prompt</th><th>Your answer</th><th>Rating</th><th>Net worth</th></tr></thead><tbody id="trades"></tbody></table>
   </section>
 </main>
 
