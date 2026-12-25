@@ -2,7 +2,7 @@
 
 **Name:** Trillionaire | Daily Finance Game
 
-**Username ideas (not checked):** playtrillionaire, trillionaire.game, trillionairedaily
+**Username:** oneinatrillion.game
 
 **Category:** Video game
 

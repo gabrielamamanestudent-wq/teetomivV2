@@ -190,7 +190,7 @@
   /* Fixed furniture */
   const row = Object.entries(T).filter(([k]) => k !== 'x');
   $('prices').tBodies[0].append(...row.map(([k, t]) => { const tr = el('tr'); tr.append(el('td', t.name, k), el('td', t.pts), el('td', times(t.pts))); return tr; }));
-  if (/^[A-Za-z0-9._]{1,30}$/.test(TR_CONFIG.instagram)) { $('insta').href = 'https://www.instagram.com/' + TR_CONFIG.instagram + '/'; $('insta').textContent = 'Instagram'; $('insta').hidden = false; }
+  if (/^[A-Za-z0-9._]{1,30}$/.test(TR_CONFIG.instagram)) { $('insta').href = 'https://www.instagram.com/' + TR_CONFIG.instagram + '/'; $('insta').textContent = 'Follow @' + TR_CONFIG.instagram + ' on Instagram'; $('insta').hidden = false; }
 
   function loadCode(raw) {
     const c = TR.cleanCode(raw);
