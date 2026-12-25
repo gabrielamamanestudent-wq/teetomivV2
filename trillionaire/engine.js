@@ -11,7 +11,7 @@
   const worth = pts => Math.pow(10, 12 * pts / (ROUNDS * 100));
 
   const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/&/g, ' and ').replace(/['’`.]/g, '')
+    .replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/&/g, ' and ').replace(/\+\+/g, ' plus plus').replace(/#/g, ' sharp ').replace(/['’`.]/g, '')
     .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the (?=.)/, '');
   const FILL = /\b(inc|corp|corporation|company|co|ltd|llc|plc|group|and|the|a|of)\b/g;
   const loose = s => norm(s).replace(FILL, ' ').replace(/\s+/g, '');
@@ -44,7 +44,18 @@
         if (l && !soft.has(l)) soft.set(l, a);
       }
     }
-    return cache[p.id] = { list, exact, soft };
+    /* Extra answers from public lists. Anything already in the hand-made list keeps its own tier. */
+    const extra = new Map(), extraSoft = new Map();
+    for (const raw of (p.more || '').split(';')) {
+      if (!raw) continue;
+      const names = raw.split('='), known = names.map(n => exact.get(norm(n))).find(Boolean), a = known || { name: names[0], tier: 'v' };
+      for (const n of names) {
+        const k = norm(n), l = loose(n);
+        if (k && !exact.has(k) && !extra.has(k)) extra.set(k, a);
+        if (l.length > 2 && !soft.has(l) && !extraSoft.has(l)) extraSoft.set(l, a);
+      }
+    }
+    return cache[p.id] = { list, exact, soft, extra, extraSoft };
   }
   /* Real words that sit one typo away from an answer but mean something else. */
   'zambia iran iraq austria australia niger nigeria slovakia slovenia mauritania mauritius paraguay uruguay'
@@ -57,14 +68,19 @@
     return a || p.id !== 'currency' || words.length < 2 ? a : find(p, words[words.length - 1]);
   }
   function find(p, input) {
-    const { exact, soft } = index(p), k = norm(input), l = loose(input);
+    const { exact, soft, extra, extraSoft } = index(p), k = norm(input), l = loose(input);
     if (!k) return null;
     if (exact.has(k)) return exact.get(k);
     if (l && soft.has(l)) return soft.get(l);
+    if (extra.has(k)) return extra.get(k);
+    if (l && extraSoft.has(l)) return extraSoft.get(l);
     if (known.has(k) || k.length < 5) return null;
+    return near(exact, k, 5) || near(extra, k, 7);
+  }
+  function near(names, k, shortest) {
     let best = null, bestD = 9, tie = false;
-    for (const [key, a] of exact) {
-      const len = Math.min(key.length, k.length), max = len >= 9 ? 2 : len >= 5 ? 1 : 0;
+    for (const [key, a] of names) {
+      const len = Math.min(key.length, k.length), max = len >= 9 ? 2 : len >= shortest ? 1 : 0;
       if (!max) continue;
       const d = distance(k, key, max);
       if (d > max) continue;
@@ -95,16 +111,19 @@
     return mix(shuffle(E, 'daily-' + cyc).slice(at * 4, at * 4 + 4), shuffle(M, 'daily-' + cyc).slice(at * 3, at * 3 + 3));
   }
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-  const validCode = s => s.length === 5 && [...s].every(c => ABC.includes(c));
-  const random = (prompts, code) => mix(shuffle(level(prompts, 1), 'random-' + code), shuffle(level(prompts, 2), 'random-' + code));
-  function newCode(prompts, avoid, rand = Math.random) {
-    const no = new Set((avoid || []).map(p => p.id)); let c;
-    for (let i = 0; i < 200; i++) {
-      c = Array.from({ length: 5 }, () => ABC[Math.floor(rand() * ABC.length)]).join('');
-      if (!random(prompts, c).some(p => no.has(p.id))) break;
+  const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  /* Five characters is a mixed game. Six is a category game, and the first letter says which. */
+  const validCode = (s, cats = {}) => [...s].every(c => ABC.includes(c)) && (s.length === 5 || (s.length === 6 && s[0] in cats));
+  const random = (prompts, code) => code.length === 6 ? shuffle(prompts.filter(p => p.cats.includes(code[0])), 'random-' + code).slice(0, ROUNDS) : mix(shuffle(level(prompts, 1), 'random-' + code), shuffle(level(prompts, 2), 'random-' + code));
+  /* Tries a batch of codes and keeps the one that repeats the fewest prompts from "avoid". */
+  function newCode(prompts, avoid, cat = '', rand = Math.random) {
+    const no = new Map((avoid || []).map((p, i) => [p.id || p, i])); let best, low = Infinity;
+    for (let i = 0; i < 200 && low; i++) {
+      const c = cat + Array.from({ length: 5 }, () => ABC[Math.floor(rand() * ABC.length)]).join('');
+      const n = random(prompts, c).filter(p => no.has(p.id)).length;
+      if (n < low) { best = c; low = n; }
     }
-    return c;
+    return best;
   }
   function money(n) {
     for (const [v, u] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) if (n >= v * .99995) {

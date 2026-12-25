@@ -1,6 +1,6 @@
 // Run with: node --test
 const test = require('node:test'), assert = require('node:assert');
-const { PROMPTS: P } = require('./prompts.js'), E = require('./engine.js');
+const { PROMPTS: P, CATS } = require('./prompts.js'), E = require('./engine.js');
 E.learn(P);
 const by = id => P.find(p => p.id === id), hit = (id, s) => (E.match(by(id), s) || {}).name;
 
@@ -64,4 +64,22 @@ test('random codes replay the same game and avoid spoiling today', () => {
     assert.ok(!g.some(p => ids.has(p.id)));
   }
   assert.equal(E.validCode(E.cleanCode('ab c')), false);
+});
+test('categories have enough prompts, and their codes only pull from them', () => {
+  const ids = new Set(P.map(p => p.id));
+  for (const [k, [name, list]] of Object.entries(CATS)) {
+    const own = list.split(' '); assert.ok(own.length >= 8, name); own.forEach(i => assert.ok(ids.has(i), i));
+    for (let i = 0; i < 40; i++) {
+      const c = E.newCode(P, [], k), g = E.random(P, c);
+      assert.ok(E.validCode(c, CATS)); assert.equal(new Set(g).size, 7); assert.ok(g.every(p => own.includes(p.id)));
+    }
+  }
+  assert.ok(P.every(p => p.cats), 'every prompt belongs to a category');
+  assert.equal(E.validCode('ZAAAAA', CATS), false);
+});
+test('answers from the public lists count, and never outrank the hand-made ones', () => {
+  for (const [id, said] of [['fastfood', 'Pura Vida'], ['fastfood', 'sweetgreen'], ['fastfood', 'Cava'], ['clothes', 'Bershka'], ['sp500', 'NVDA'], ['sp500', 'Ecolab'], ['hotel', 'Tru by Hilton'], ['billionaire', 'Lyndal Stephens Greth']]) assert.ok(hit(id, said), id + ' ' + said);
+  assert.equal(E.match(by('fastfood'), "McDonald's").tier, 'b');
+  assert.equal(E.match(by('sp500'), 'AAPL').tier, 'b');
+  assert.equal(hit('fastfood', 'asdfgh'), undefined);
 });

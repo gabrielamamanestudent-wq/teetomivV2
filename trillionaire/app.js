@@ -12,7 +12,8 @@
   const times = pts => (pts < 0 ? '÷' : '×') + (n => n >= 10 ? n.toFixed(1) : n.toFixed(2))(TR.worth(Math.abs(pts)));
 
   /* game = { mode, key, ids, rounds: [{ said, name, tier }], deadline, done } */
-  let game = null, anim = null, shownPts = 0, nextAt = 0;
+  let game = null, cat = '', anim = null, shownPts = 0, nextAt = 0;
+  const CATS = TR_CATS;
   const today = () => TR.dayOf(new Date());
   const valid = g => !!(g && Array.isArray(g.ids) && g.ids.length === TR.ROUNDS && g.ids.every(i => byId.has(i)) && Array.isArray(g.rounds) && g.rounds.length <= TR.ROUNDS && g.rounds.every(r => r && T[r.tier]));
   const load = mode => { const g = store.get(mode); return valid(g) && (mode !== 'daily' || g.key === today()) ? g : null; };
@@ -61,7 +62,7 @@
   function menuNotes() {
     const shut = locked();
     for (const id of ['playDaily', 'playRandom', 'code', 'openPast']) $(id).disabled = shut;
-    $('codeForm').hidden = shut;
+    $('codeForm').hidden = $('cats').hidden = shut;
     if (shut) {
       const d = -today() - 1;
       $('dailyNote').textContent = `Opens December 31. ${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${countdown()} to go.`;
@@ -77,9 +78,10 @@
     $('dailyNote').textContent = d && d.done ? `You closed at ${TR.money(TR.worth(total(d)))}. Next game in ${countdown()}.`
       : d ? `You're on prompt ${Math.min(d.rounds.length + 1, 7)} of 7, and the clock is still running.` : `${dateText(new Date())}. The same seven prompts for everyone, one try a day.`;
     $('playDaily').textContent = d && d.done ? "See today's results" : d ? "Resume today's game" : "Play today's game";
-    const open = r && !r.done;
-    $('randomNote').textContent = open ? `Game ${r.key} is still open on prompt ${Math.min(r.rounds.length + 1, 7)} of 7.` : 'Seven prompts pulled at random. Play as many as you like.';
-    $('playRandom').textContent = open ? 'Resume random game' : 'Play a random game';
+    const open = r && !r.done && (r.key.length === 6 ? r.key[0] : '') === cat, name = cat ? CATS[cat][0] : '';
+    for (const b of $('cats').children) b.setAttribute('aria-pressed', b.value === cat);
+    $('randomNote').textContent = open ? `Game ${r.key} is still open on prompt ${Math.min(r.rounds.length + 1, 7)} of 7.` : name ? `Seven prompts from ${name}. Play as many as you like.` : 'Seven prompts pulled at random, or pick a category.';
+    $('playRandom').textContent = open ? 'Resume random game' : name ? `Play ${name}` : 'Play a random game';
   }
   function showMenu() {
     game = null; anim = null; $('game').hidden = $('past').hidden = true; $('menu').hidden = false; document.querySelector('footer').hidden = false; $('where').textContent = dateText(new Date()); $('codeMsg').textContent = '';
@@ -105,9 +107,11 @@
   }
 
   /* Playing */
-  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); play('bell'); enter(); }
+  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); store.set('seen', [...new Set([...game.ids, ...seen()])].slice(0, 28)); play('bell'); enter(); }
   function openDaily() { const g = load('daily'); if (g) { game = g; enter(); } else start('daily', today(), TR.daily(P, today())); }
-  function newRandom() { const d = load('daily'); start(...(c => ['random', c, TR.random(P, c)])(TR.newCode(P, d && d.done ? [] : TR.daily(P, today())))); }
+  /* Remembers the last few games' prompts so new ones feel different. */
+  const seen = () => { const s = store.get('seen'); return Array.isArray(s) ? s : []; };
+  function newRandom() { const d = load('daily'); start(...(c => ['random', c, TR.random(P, c)])(TR.newCode(P, [...(d && d.done ? [] : TR.daily(P, today())), ...seen()], cat))); }
   function enter() {
     $('menu').hidden = $('past').hidden = true; $('game').hidden = false; document.querySelector('footer').hidden = true; anim = null; scrollTo(0, 0);
     $('where').textContent = game.mode === 'daily' ? "Today's game" : game.mode === 'past' ? dateText(dayDate(game.key), 'UTC') : 'Game ' + game.key;
@@ -209,7 +213,7 @@
     $('order').hidden = $('next').hidden = true; $('reject').textContent = '';
     $('prompt').textContent = pts === 700 ? 'You made the full trillion' : 'Closing bell';
     const best = game.rounds.reduce((a, r) => T[r.tier].pts > T[a.tier].pts ? r : a);
-    const acts = el('div', null, 'acts'), copy = el('button', 'Share your result', 'go'), again = el('button', 'Play a random game', 'go alt'), past = el('button', 'Pick another day'), menu = el('button', 'Back to menu'), msg = el('p', '', 'dim');
+    const acts = el('div', null, 'acts'), copy = el('button', 'Share your result', 'go'), again = el('button', cat ? `Play more ${CATS[cat][0]}` : 'Play a random game', 'go alt'), past = el('button', 'Pick another day'), menu = el('button', 'Back to menu'), msg = el('p', '', 'dim');
     [copy, again, past, menu].forEach(b => b.type = 'button'); msg.setAttribute('role', 'status');
     copy.onclick = () => share(shareText(), msg);
     again.onclick = newRandom; past.onclick = showPast; past.hidden = game.mode !== 'past'; menu.onclick = showMenu; acts.append(copy, msg, past, again, menu);
@@ -245,6 +249,12 @@
   const sizes = new ResizeObserver(() => paint()); sizes.observe($('scene'));
   if (document.fonts) document.fonts.ready.then(paint);
 
+  /* Category buttons */
+  cat = store.get('cat'); if (!(cat in CATS)) cat = '';
+  $('cats').append(...[['', 'Mix'], ...Object.entries(CATS).map(([k, c]) => [k, c[0]])].map(([k, label]) => {
+    const b = el('button', label); b.type = 'button'; b.value = k; b.onclick = () => { cat = k; store.set('cat', k); menuNotes(); }; return b;
+  }));
+
   /* Fixed furniture */
   const row = Object.entries(T).filter(([k]) => k !== 'x');
   $('prices').tBodies[0].append(...row.map(([k, t]) => { const tr = el('tr'); tr.append(el('td', t.name, k), el('td', t.pts), el('td', times(t.pts))); return tr; }));
@@ -256,12 +266,12 @@
   function loadCode(raw) {
     if (locked()) return;
     const c = TR.cleanCode(raw);
-    if (!TR.validCode(c)) { $('codeMsg').textContent = 'Codes are five letters and numbers, like K7MPX.'; return; }
+    if (!TR.validCode(c, CATS)) { $('codeMsg').textContent = 'That code doesn\'t look right. They have five or six letters and numbers, like K7MPX.'; return; }
     $('code').value = ''; start('random', c, TR.random(P, c));
   }
   $('openPast').onclick = showPast; $('pastBack').onclick = showMenu; $('shareStats').onclick = () => share(statsText(), $('statsMsg'));
   $('home').onclick = showMenu; $('playDaily').onclick = openDaily; $('next').onclick = next; $('order').onsubmit = submit;
-  $('playRandom').onclick = () => { const r = load('random'); if (r && !r.done) { game = r; enter(); } else newRandom(); };
+  $('playRandom').onclick = () => { const r = load('random'); if (r && !r.done && (r.key.length === 6 ? r.key[0] : '') === cat) { game = r; enter(); } else newRandom(); };
   $('codeForm').onsubmit = e => { e.preventDefault(); loadCode($('code').value); };
   setInterval(tick, 100);
   setInterval(() => { if (!game) menuNotes(); }, 1000);

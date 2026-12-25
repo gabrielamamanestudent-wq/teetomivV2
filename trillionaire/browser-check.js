@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'), assert = require('assert'), path=require('path');
 // Full browser playthrough. Needs Playwright:  node browser-check.js [folder for screenshots]
 const R=__dirname+'/', S=(process.argv[2]||require('os').tmpdir())+'/';
-const {PROMPTS:P}=require(R+'prompts.js');
+const {PROMPTS:P,CATS}=require(R+'prompts.js');
 const http=require('http'),fs=require('fs');
 const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.css':'text/css','.js':'text/javascript'}[path.extname(f)]});r.end(fs.readFileSync(f))}).listen(8123);
 (async()=>{
@@ -42,7 +42,7 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  const o=await mk({viewport:{width:390,height:844}});await o.clock.install({time:new Date(2027,1,1,12)});await o.goto('http://localhost:8123/');await o.click('#openPast');assert.equal(await o.locator('#days button').count(),32);assert.match(await o.locator('#days button').first().textContent(),/January 31/);assert.match(await o.locator('#days button').last().textContent(),/December 31, 2026/);await wide(o);await o.screenshot({path:S+'past-phone.png'});
  // random + code sharing
  await p.click('#playRandom');await p.clock.runFor(200);const code=(await p.textContent('#where')).split(' ').pop(),q1=await p.textContent('#prompt');
- await p.click('#home');await p.fill('#code','zz');await p.click('text=Load');assert.match(await p.textContent('#codeMsg'),/five/);
+ await p.click('#home');await p.fill('#code','zz');await p.click('text=Load');assert.match(await p.textContent('#codeMsg'),/doesn't look right/);
  await p.fill('#code',code.toLowerCase());await p.click('text=Load');await p.clock.runFor(100);assert.equal(await p.textContent('#prompt'),q1);
  for(let i=0;i<7;i++){await ans(p,'u');await p.clock.runFor(1200);await p.click('#next');await p.clock.runFor(200)}
  assert.match(await p.textContent('#prompt'),/full trillion/);await p.screenshot({path:S+'win.png'});assert.equal(await p.textContent('#net'),'$1.00T');
@@ -55,6 +55,14 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  const l=await mk({viewport:{width:390,height:844}});await l.clock.install({time:new Date(2026,11,30,23,59,50)});await l.goto('http://localhost:8123/');await l.clock.runFor(1100);assert.ok(await l.isDisabled('#openPast')&&await l.isDisabled('#playDaily')&&await l.isDisabled('#playRandom'));await l.screenshot({path:S+'locked.png'});console.log(await l.textContent('#dailyNote'));await l.clock.runFor(12000);assert.ok(await l.isEnabled('#playDaily'));await l.click('#playDaily');assert.ok(await l.isVisible('#prompt'));
  // storage blocked
  const x=await mk({viewport:{width:900,height:700}});await x.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('no')}}));await x.goto('http://localhost:8123/#preview');await x.click('#playDaily');await ans(x,'u');await x.waitForTimeout(500);await x.click('#home');assert.match(await x.textContent('#playDaily'),/Resume/);
+ // pick a category: prompts, code and the friend's copy all match it, and an answer from the public lists counts
+ const g=await mk({viewport:{width:390,height:844},hasTouch:true});await g.goto('http://localhost:8123/#preview');await g.waitForTimeout(300);assert.equal(await g.locator('#cats button').count(),9);
+ await g.click('#cats button[value=E]');assert.equal(await g.textContent('#playRandom'),'Play Food');await wide(g);await g.screenshot({path:S+'cats.png',fullPage:true});
+ await g.click('#playRandom');const gc=(await g.textContent('#where')).split(' ').pop(),gq=await g.textContent('#prompt');assert.match(gc,/^E.{5}$/);assert.ok(P.find(z=>z.q===gq).cats.includes('E'));await wide(g);
+ await g.click('#home');assert.equal(await g.textContent('#playRandom'),'Resume random game');await g.click('#cats button[value=F]');assert.equal(await g.textContent('#playRandom'),'Play Finance');
+ await g.fill('#code',gc);await g.click('text=Load');assert.equal(await g.textContent('#prompt'),gq);
+ for(let i=0;i<7;i++){const q=P.find(z=>z.q===gq);if(!i&&q.id==='fastfood'){await g.fill('#answer','pura vida');await g.keyboard.press('Enter')}else await ans(g,'v');assert.ok(P.find(z=>z.q===q.q).cats.includes('E'));await g.waitForTimeout(450);await g.click('#next')}
+ assert.match(await g.textContent('#result'),/Play more Finance/);
  // holding Enter on a wrong answer costs no time; two tabs count one daily game once
  const h=await mk({viewport:{width:900,height:700}});await h.goto('http://localhost:8123/#preview');await h.click('#playRandom');await h.fill('#answer','qqqqqq');
  for(let i=0;i<5;i++)await h.keyboard.down('Enter');await h.keyboard.up('Enter');assert.ok(+(await h.textContent('#secs')).slice(2)>=22,'wrong answers must be free');
