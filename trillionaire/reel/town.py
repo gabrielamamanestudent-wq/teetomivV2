@@ -4,7 +4,7 @@ import json, os, sys, numpy as np, soundfile as sf
 from scipy.signal import resample_poly, butter, sosfilt
 from kokoro_onnx import Kokoro
 D = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); K = Kokoro(f'{D}/kokoro-v1.0.int8.onnx', f'{D}/voices-v1.0.bin'); R = 24000
-V = {'me': ('am_onyx', .98, .9), 'gary': ('am_puck', 1.15, 1.3), 'end': ('am_onyx', 1.08, .9)} # voice, speed, pitch
+V = {'me': ('af_heart', 1.25, 1.8), 'gary': ('af_bella', 1.4, 2.25), 'end': ('af_heart', 1.3, 1.8)} # voice, speed, pitch
 L = [('me', 'In this town...', 'In this town', 'town', .18),
  ('me', 'everyone goes out partying.', 'everyone goes out|partying', 'party', .1),
  ('me', 'But me?', 'But me?', 'window', .55),

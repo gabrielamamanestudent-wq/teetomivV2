@@ -1,12 +1,13 @@
 """Voices, music and timing for reel-09 (and reel-10, the after-launch ending).
-Same setup as voice.py.   python3 reel/quiz.py <folder with the two voice files> [cartoon|british]"""
+Same setup as voice.py.   python3 reel/quiz.py <folder with the two voice files> [squeaky|cartoon|british]"""
 import json, os, sys, numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 from kokoro_onnx import Kokoro
 D = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); K = Kokoro(f'{D}/kokoro-v1.0.int8.onnx', f'{D}/voices-v1.0.bin'); R = 24000
-# voice, speed, pitch (above 1 is squeakier, below 1 is deeper). Pick a set with a second argument: cartoon or british
-V = {'cartoon': {'host': ('am_fenrir', 1.2, 1.22), 'gary': ('am_onyx', 1.15, .84)},
-     'british': {'host': ('bm_george', 1.15, 1.0), 'gary': ('am_puck', 1.15, 1.3)}}[sys.argv[2] if len(sys.argv) > 2 else 'cartoon']
+# voice, speed, pitch (above 1 is squeakier, below 1 is deeper). Pick a set with a second argument: squeaky, cartoon or british
+V = {'squeaky': {'host': ('af_heart', 1.3, 1.8), 'gary': ('af_bella', 1.4, 2.25)},
+     'cartoon': {'host': ('am_fenrir', 1.2, 1.22), 'gary': ('am_onyx', 1.15, .84)},
+     'british': {'host': ('bm_george', 1.15, 1.0), 'gary': ('am_puck', 1.15, 1.3)}}[sys.argv[2] if len(sys.argv) > 2 else 'squeaky']
 # who, spoken, captions, screen, gap after (negative = they talk over each other)
 L = [('host', 'Quick! Name a billionaire.', 'Quick!|Name a billionaire', 'ask', .12),
  ('gary', 'Elon Musk!', 'ELON MUSK!', 'Elon Musk', -.05),
