@@ -95,3 +95,7 @@ test('answers from the public lists count, and never outrank the hand-made ones'
   assert.equal(E.match(by('sp500'), 'AAPL').tier, 'b');
   assert.equal(hit('fastfood', 'asdfgh'), undefined);
 });
+test('index.html points at the current files (if not, run: node tools/stamp.js)', () => {
+  const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
+  assert.equal(require('./tools/stamp.js')(html), html); assert.ok((html.match(/\?v=/g) || []).length >= 7);
+});

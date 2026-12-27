@@ -29,6 +29,10 @@ Players can pick a category for random games. Each one is a list of prompt ids i
 
 To refresh the public lists, run `python3 tools/build-more.py` and then the tests. Licenses are in `tools/LICENSES.txt`.
 
+## After changing any file
+
+Run `node tools/stamp.js`, then the tests. It keeps a cached page from loading files that don't match it.
+
 ## Past games
 
 Every daily game since December 31, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so there is no server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
