@@ -1,6 +1,6 @@
 # Launch plan
 
-**Before December 31:** post reel-01 ("Out December 31"), then the slideshow a day later.
+**Before December 31:** post reel-01 ("Out December 31"), then the slideshow a day later, then reel-03 (the fast food play-along) the day before launch. Captions are in `reel/CAPTION-03.md`.
 
 **December 31, bio:** swap the last line for "New game every day 👇" and add the game link.
 
@@ -11,6 +11,8 @@ Trillionaire is out 🐂 Name a country that uses the euro. Germany turns your $
 7 prompts a day, free, no download. Link in bio. Send me your score.
 
 #trivia #dailygame #finance #pixelart #indiegame
+
+**January 1 or 2:** post reel-04, the play-along with the "Play free" ending, if you skipped reel-03. Otherwise keep it for ads.
 
 **December 31, story:** post your own score, add the link sticker, and ask people to beat it.
 

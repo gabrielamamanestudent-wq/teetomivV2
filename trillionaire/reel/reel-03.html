@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trillionaire reel 03</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;color:#2a1830;font:400 58px/1 "Jersey 10",monospace}
+body>*{position:absolute}canvas{left:0;top:0}
+.card{left:56px;width:968px;border:8px solid #2a1830;background:#fff3d6;box-shadow:inset 0 -8px #dcc79c;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px),0 8px,8px 8px)}
+#ask{top:232px;padding:30px 40px 42px}#q{font-size:116px;line-height:.9}#dont{margin-top:18px;font-size:82px;color:#b3352f}
+#count{top:640px;left:350px;width:380px;height:380px;padding:0;text-align:center;font-size:400px;line-height:330px;background:#2a1830;color:#ffcf4d;box-shadow:none}
+#list{top:640px;padding:10px 40px 20px}.row{display:flex;justify-content:space-between;align-items:center;height:98px;font-size:84px;border-top:6px solid #e6d6b4}.row:first-child{border:0}
+#you{top:640px;padding:36px 40px 48px;text-align:center;font-size:104px;line-height:.95}
+#logo{left:0;width:1080px;top:330px;text-align:center;font-size:236px;line-height:.8;color:#ffcf4d;text-shadow:9px 0 #2a1830,-9px 0 #2a1830,0 9px #2a1830,0 -9px #2a1830,9px 9px #2a1830,-9px 9px #2a1830,9px -9px #2a1830,-9px -9px #2a1830,0 20px #1f8a55,9px 20px #1f8a55,-9px 20px #1f8a55,0 29px #2a1830,9px 29px #2a1830,-9px 29px #2a1830}
+#end{top:610px;padding:34px 40px 42px;font-size:86px;text-align:center}
+</style></head><body><canvas width="1080" height="1920"></canvas>
+<div id="ask" class="card"><div id="q">Name a fast food chain</div><div id="dont">Don't say McDonald's.</div></div>
+<div id="count" class="card"></div><div id="list" class="card"></div>
+<div id="logo">TRILLIONAIRE</div><div id="end" class="card">What did you say?<br><span id="cta">Out December 31</span></div>
+<script src="../engine.js"></script><script src="../prompts.js"></script><script src="../scene.js"></script>
+<script>
+const $=i=>document.getElementById(i),ctx=document.querySelector('canvas').getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k);
+// Rarity comes from the game itself, so the reel can't disagree with it.
+const P=TR_PROMPTS.find(p=>p.id==='fastfood'),COL={b:'#6d5366',m:'#1c62a8',s:'#1f8a55',v:'#b3541e',u:'#8430a8'};TR.learn(TR_PROMPTS);
+const START=7,STEP=1.35,rows=["McDonald's",'Popeyes','Pura Vida','Cava',"Dave's Hot Chicken"].map((n,i)=>{const T=TR.match(P,n).tier,pts=TR.TIERS[T].pts,x=TR.worth(pts);return{n,T,pts,m:'×'+x.toFixed(x<10?2:1),at:START+i*STEP}});
+function frame(t){
+  const got=rows.filter(r=>t>=r.at),end=t>=14.6,cd=t>=1.8&&t<6.8;
+  let p=0;for(const r of got){p+=(r.pts-p)*ez((t-r.at)/.8)}
+  $('ask').style.display=end?'none':'block';$('count').style.display=cd?'block':'none';$('list').style.display=got.length&&!end?'block':'none';
+  $('count').textContent=5-Math.floor(t-1.8);$('count').style.color=t>=4.8?'#ff7a66':'#ffcf4d';
+  $('list').innerHTML=got.map(r=>`<div class="row" style="color:${COL[r.T]}"><span>${r.n}</span><span>${r.m}</span></div>`).join('');
+  $('logo').style.display=$('end').style.display=end?'block':'none';
+  // Height is stretched for the camera, so the money lines stay off.
+  TRScene.draw(ctx,1080,1920,{pts:p*4+(end?120*ez((t-14.6)/2):0),t,scale:8,x:.6,shop:-.12,hold:.07,fire:got.some(r=>t-r.at<.8),bear:false,marks:false});
+}
+if(location.hash==='#launch')$('cta').textContent='Play free. Link in bio';
+frame(0);
+</script></body></html>
