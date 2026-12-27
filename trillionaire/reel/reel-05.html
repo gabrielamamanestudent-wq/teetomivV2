@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Trillionaire reel 05</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;color:#2a1830;font:400 84px/1 "Jersey 10",monospace}
+body>*{position:absolute}canvas{left:0;top:0}
+#board{left:56px;top:236px;width:968px;height:500px;border:10px solid #2a1830;background:#fff3d6;padding:26px 44px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.nm{font-size:128px}.px{font-size:270px;line-height:.82}.row{display:flex;justify-content:space-between;font-size:112px;padding:8px 0;border-top:6px solid #e6d6b4}.row:first-child{border:0}
+#cap{left:0;width:1080px;top:770px;height:150px;text-align:center;font-size:132px;line-height:150px;white-space:nowrap;text-shadow:7px 0 #2a1830,-7px 0 #2a1830,0 7px #2a1830,0 -7px #2a1830,7px 7px #2a1830,-7px 7px #2a1830,7px -7px #2a1830,-7px -7px #2a1830,0 14px #2a1830}
+.logo{font-size:206px;line-height:.9;color:#ffcf4d;text-shadow:8px 0 #2a1830,-8px 0 #2a1830,0 8px #2a1830,0 -8px #2a1830,8px 8px #2a1830,-8px 8px #2a1830,8px -8px #2a1830,-8px -8px #2a1830,0 18px #1f8a55,0 26px #2a1830}
+</style></head><body><canvas width="1080" height="1920"></canvas><div id="board"></div><div id="cap"></div>
+<script src="../engine.js"></script><script src="../prompts.js"></script><script src="../scene.js"></script><script src="voice.js"></script>
+<script>
+const V=VOICES[location.hash==='#launch'?'06':'05'],$=i=>document.getElementById(i),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),ez=k=>k<0?0:k>1?1:k*k*(3-2*k);
+TR.learn(TR_PROMPTS);const P=TR_PROMPTS.find(p=>p.id==='billionaire'),worth=n=>TR.money(TR.worth(TR.TIERS[TR.match(P,n).tier].pts)),red='#b3352f';
+const from={};for(const p of V.plan)from[p.screen]??=p.t;
+const row=n=>`<div class="row"><span>${n}</span><span style="color:${red}">${worth(n)}</span></div>`,big=(n,v,c)=>`<div class="nm">${n}</div><div class="px" style="color:${c}">${v}</div>`;
+const SCREEN={
+ elon:()=>big('Elon Musk',worth('Elon Musk'),red),
+ ask:t=>`<div class="nm">Name a billionaire</div><div style="margin-top:34px;border:10px solid #2a1830;background:#fff;height:150px;text-align:left;padding:10px 26px;font-size:112px">${t%.8<.4?'_':''}</div>`,
+ list1:()=>row('Elon Musk'),list2:()=>row('Elon Musk')+row('Donald Trump'),list3:()=>row('Elon Musk')+row('Donald Trump')+row('Jeff Bezos'),
+ rare:t=>big('Giovanni Ferrero',t<V.money?'?':worth('Giovanni Ferrero'),'#8430a8'),
+ clock:t=>big('Time left','0:0'+Math.max(0,3-Math.floor((t-from.clock)/.45)),red),
+ steal:t=>big('Your money',TR.money(TR.worth(100-30*ez((t-from.steal-.4)/.9))),red),
+ climb:t=>big('Net worth',TR.money(TR.worth(700*ez((t-from.climb-.4)/2.1))),'#1f8a55'),
+ end:()=>`<div class="logo">TRILLIONAIRE</div><div style="margin-top:44px;font-size:96px">${location.hash==='#launch'?'Play free. Link in bio':'Out December 31'}</div>`};
+// Big talking heads. The jaw drops with the loudness of the voice.
+function head(rows,x,y,s,open,cut){rows.forEach((r,j)=>{const dy=j>=cut?open:0;for(let i=0;i<r.length;i++)if(TRScene.INK[r[i]]){ctx.fillStyle=TRScene.INK[r[i]];ctx.fillRect(x+i*s,y+(j+dy)*s,s,s)}});
+ if(open){ctx.fillStyle='#5a1420';ctx.fillRect(x+6*s,y+cut*s,6*s,open*s);ctx.fillStyle='#2a1830';for(const i of[5,12])ctx.fillRect(x+i*s,y+cut*s,s,open*s)}}
+function frame(t){
+ let now=V.plan[0];for(const p of V.plan)if(t>=p.t)now=p;const talk=t<now.end,m=talk?V.mouth[Math.min(V.mouth.length-1,Math.floor(t*30))]:0;
+ const up=now.screen==='climb'?700*ez((t-from.climb-.4)/2.1):now.screen==='end'?700:0;
+ TRScene.draw(ctx,1080,1920,{pts:up,t,scale:8,x:-2,shop:-.12,hold:.07,fire:false,bear:false,marks:false});
+ const S=25,open=m>.62?2:m>.25?1:0,bump=w=>now.who===w&&talk?-Math.round(m*2)*8:0;
+ const walk=now.screen==='steal'?-Math.round(9*ez((t-from.steal-.2)/.7))*10:0;
+ head(TRScene.BULL,70,1010+bump('bull'),S,now.who==='bull'?open:0,11);head(TRScene.BEAR,560+walk,1010+bump('bear'),S,now.who==='bear'?open:0,12);
+ // news desk
+ const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ box(0,1390,1080,250,'#2a1830');box(0,1400,1080,30,'#e6a35c');box(0,1430,1080,200,'#c07a3e');box(0,1630,1080,290,'#2a1830');
+ for(let x=20;x<1080;x+=80)box(x,1450,40,160,'#a8683a');
+ ctx.font='400 84px "Jersey 10"';ctx.textBaseline='middle';ctx.textAlign='center';
+ for(const [x,n,c] of[[295,'BULL','#1f8a55'],[785,'GARY','#b3352f']]){box(x-130,1470,260,116,'#2a1830');box(x-120,1480,240,96,c);ctx.fillStyle='#fff3d6';ctx.fillText(n,x,1526)}
+ const since=t-from[now.screen],pop=since<.12&&now.screen!=='elon'?1.06-.5*since:1;$('board').style.transform=`scale(${pop})`;$('board').innerHTML=SCREEN[now.screen](t);
+ $('cap').textContent=talk||t-now.end<.3?now.cap:'';$('cap').style.color=now.who==='bull'?'#ffcf4d':'#ffb3a8';$('cap').style.fontSize=now.cap.length>19?'112px':'132px';
+}
+frame(0);
+</script></body></html>

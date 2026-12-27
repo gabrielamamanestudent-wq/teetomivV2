@@ -2,6 +2,8 @@
 
 **Before December 31:** post reel-01 ("Out December 31"), then the slideshow a day later, then reel-03 (the fast food play-along) the day before launch. Captions are in `reel/CAPTION-03.md`.
 
+**Also before launch:** the category slideshow (`instagram/CAPTION-categories.md`) and reel-05, the news show (`reel/CAPTION-05.md`). One post a day.
+
 **December 31, bio:** swap the last line for "New game every day 👇" and add the game link.
 
 **December 31, reel-02 caption:**
