@@ -84,7 +84,7 @@
     $('playRandom').textContent = open ? 'Resume random game' : name ? `Play ${name}` : 'Play a random game';
   }
   function showMenu() {
-    game = null; anim = null; $('game').hidden = $('past').hidden = true; $('menu').hidden = false; document.querySelector('footer').hidden = false; $('where').textContent = dateText(new Date()); $('codeMsg').textContent = '';
+    checking = null; game = null; anim = null; $('game').hidden = $('past').hidden = true; $('menu').hidden = false; document.querySelector('footer').hidden = false; $('where').textContent = dateText(new Date()); $('codeMsg').textContent = '';
     $('statsMsg').textContent = ''; menuNotes();
     const s = stats(), live = s.last !== null && today() - s.last <= 1 ? s.streak : 0;
     $('stats').replaceChildren(...[['Daily games', s.played], ['Day streak', live], ['Best daily', s.played ? TR.money(TR.worth(s.best)) : '–'], ['Best random', s.rPlayed ? TR.money(TR.worth(s.rBest)) : '–']]
@@ -94,7 +94,7 @@
 
   function showPast() {
     if (locked()) return;
-    game = null; anim = null; $('game').hidden = $('menu').hidden = true; $('past').hidden = false; document.querySelector('footer').hidden = true; $('where').textContent = 'Past games';
+    checking = null; game = null; anim = null; $('game').hidden = $('menu').hidden = true; $('past').hidden = false; document.querySelector('footer').hidden = true; $('where').textContent = 'Past games';
     const s = scores(), open = load('past'), n = Math.max(0, today());
     $('days').replaceChildren(...Array.from({ length: n }, (_, i) => n - 1 - i).map(day => {
       const li = el('li'), b = el('button'); b.type = 'button';
@@ -107,11 +107,15 @@
   }
 
   /* Playing */
-  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); store.set('seen', [...new Set([...game.ids, ...seen()])].slice(0, 84)); play('bell'); enter(); }
+  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); store.set('seen', [...new Set([...game.ids, ...seen()])].slice(0, 200)); play('bell'); enter(); }
   function openDaily() { const g = load('daily'); if (g) { game = g; enter(); } else start('daily', today(), TR.daily(P, today())); }
-  /* Remembers the last few games' prompts so new ones feel different. */
-  const seen = () => { const s = store.get('seen'); return Array.isArray(s) ? s : []; };
-  function newRandom() { const d = load('daily'); start(...(c => ['random', c, TR.random(P, c)])(TR.newCode(P, [...seen().slice(0, 7), ...(d && d.done ? [] : TR.daily(P, today())), ...seen().slice(7)], cat))); }
+  /* Remembers which prompts and random games came up, so new games don't repeat them. */
+  const kept = k => { const s = store.get(k); return Array.isArray(s) ? s : []; }, seen = () => kept('seen');
+  function newRandom() {
+    const d = load('daily'), used = kept('codes').filter(c => typeof c === 'string' && TR.validCode(c, CATS));
+    const c = TR.newCode(P, [...seen().slice(0, 7), ...(d && d.done ? [] : TR.daily(P, today())), ...seen().slice(7)], cat, used);
+    store.set('codes', [c, ...used].slice(0, 120)); start('random', c, TR.random(P, c));
+  }
   function enter() {
     $('menu').hidden = $('past').hidden = true; $('game').hidden = false; document.querySelector('footer').hidden = true; anim = null; scrollTo(0, 0);
     $('where').textContent = game.mode === 'daily' ? "Today's game" : game.mode === 'past' ? dateText(dayDate(game.key), 'UTC') : 'Game ' + game.key;
@@ -122,6 +126,7 @@
   }
   const prompt = () => byId.get(game.ids[game.rounds.length]);
   function ask() {
+    checking = null; held = 0; $('answer').readOnly = false;
     if (!game.deadline) { game.deadline = Date.now() + TR.SECONDS * 1000; save(); }
     $('round').textContent = `Prompt ${game.rounds.length + 1} of ${TR.ROUNDS}`;
     $('prompt').textContent = prompt().q;
@@ -131,27 +136,63 @@
     if (game && game.deadline) $('answer').focus({ preventScroll: true });
   }
   function tick() {
-    if (!game || !game.deadline) return;
+    if (!game || !game.deadline || checking) return;
     const left = (game.deadline - Date.now()) / 1000;
     if (left <= 0) {
       /* A good answer still in the box at the bell counts. */
       const said = $('answer').value.trim(), hit = said && TR.match(prompt(), said);
-      return settle(hit ? { said, name: hit.name, tier: hit.tier } : { said: '', name: '', tier: 'x' });
+      if (said && !hit && canCheck(said)) return check(said, true);
+      return settle(hit ? { said, name: hit.name, tier: hit.tier } : late);
     }
     const n = Math.min(TR.SECONDS, Math.ceil(left));
     $('secs').textContent = '0:' + String(n).padStart(2, '0'); $('fill').style.width = Math.min(100, left / TR.SECONDS * 100) + '%';
     document.querySelector('.clock').classList.toggle('low', n <= 7);
   }
+  /* Answers that aren't on our lists go to the AI referee (api/judge.js) when the site has one. The clock stops while it thinks. */
+  const late = { said: '', name: '', tier: 'x' }, verdicts = new Map();
+  let checking = null, held = 0, noJudge = false, slow = 0;
+  const verdict = said => verdicts.get(prompt().id + ' ' + TR.norm(said));
+  const canCheck = said => { const a = TR.norm(said); return a.length > 1 && a.length <= 40 && !verdict(said) && !noJudge; };
+  async function judge(id, said) {
+    const a = TR.norm(said);
+    try {
+      const r = await fetch(`api/judge?p=${id}&a=${encodeURIComponent(a)}`, { signal: AbortSignal.timeout(4000) });
+      if (r.status === 404 || r.status === 503 || r.status === 403) { noJudge = true; return null; }
+      if (!r.ok) return null;
+      const v = await r.json(); if (!v || typeof v.ok !== 'boolean' || v.ok && !(typeof v.name === 'string' && v.name && v.tier in T && v.tier !== 'x')) return null;
+      slow = 0; verdicts.set(id + ' ' + a, v); return v;
+    } catch { if (++slow > 1) noJudge = true; return null; }
+  }
+  async function check(said, bell) {
+    const me = checking = {}, id = prompt().id, t0 = Date.now();
+    $('reject').textContent = `Checking “${said}”…`; $('answer').readOnly = true;
+    const v = await judge(id, said);
+    if (checking !== me) return;
+    checking = null; $('answer').readOnly = false;
+    if (!game || !game.deadline || prompt().id !== id) return;
+    /* Up to six seconds per prompt, so wrong guesses can't be used to buy thinking time. */
+    const stop = Math.min(Date.now() - t0, 6000 - held); held += stop;
+    if (v && v.ok) return accept(said, v);
+    if (bell) return settle(late);
+    game.deadline += stop; save(); miss(said, v);
+  }
+  /* If the referee names something that is on our list, our own rating wins. */
+  function accept(said, v) { const hit = TR.match(prompt(), v.name) || v; settle({ said, name: hit.name, tier: hit.tier }); }
+  function miss(said, v) {
+    $('reject').textContent = v ? `“${said}” doesn't fit this one. Try another.` : `“${said}” isn't on our list. Try another.`; play('reject');
+    $('answer').select(); tick();
+  }
   function submit(e) {
     e.preventDefault();
-    if (!game || !game.deadline) return;
+    if (!game || !game.deadline || checking) return;
     const said = $('answer').value.trim(); if (!said) return;
     if (Date.now() >= game.deadline) return tick();
     if (sync()) return;
     const hit = TR.match(prompt(), said);
     if (hit) return settle({ said, name: hit.name, tier: hit.tier });
-    $('reject').textContent = `“${said}” isn't on our list. Try another.`; play('reject');
-    $('answer').select(); tick();
+    const v = verdict(said);
+    if (v) return v.ok ? accept(said, v) : miss(said, v);
+    if (canCheck(said)) check(said); else miss(said);
   }
   function settle(r) {
     if (sync()) return;

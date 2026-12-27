@@ -563,6 +563,10 @@
     'Nagano;Sapporo;Innsbruck;Grenoble;Sarajevo;Lillehammer;Albertville;St. Louis=st louis=saint louis;Antwerp;Oslo;St. Moritz=st moritz=saint moritz;Cortina d\'Ampezzo=cortina',
     'Chamonix;Garmisch-Partenkirchen=garmisch;Squaw Valley=palisades tahoe=olympic valley');
 
+  /* The second batch lives in its own file and brings its own lists. */
+  const second = typeof module !== 'undefined' ? require('./prompts2.js') : root.TR_PROMPTS2;
+  P.push(...second);
+
   /* How hard a prompt feels to someone who doesn't follow markets.
      The daily game, and random games with no category, use 4 everyday prompts and 3 finance ones.
      Prompts on neither list only show up when someone picks a category. */
@@ -571,20 +575,21 @@
   /* Categories. The key is the first letter of a category game's code. */
   const CATS = {
     F: ['Finance', 'sp500 crash loan instype finjob tsx index exchange metal soft crypto investor fraud broker insurer media chip oil tax account acct fund incometax banknote usbank canbank card payapp billionaire monopoly currency g20'],
-    M: ['Markets, hard', 'sector greek candle indicator ratio order bond fedcity fedchair treasury economist berkshire centralbank index exchange soft sp500 fund investor account'],
+    M: ['Markets, hard', 'sector greek candle indicator ratio order bond fedcity fedchair treasury economist berkshire centralbank index exchange soft sp500 fund investor account metal crypto crash'],
     E: ['Food', 'fastfood restaurant cafe pizza cereal chips soda icecream candy coke pepsico nestle grocery fruit pasta cheese'],
-    B: ['Brands', 'clothes sneaker makeup jewel gym furniture car vw lvmh pg retail hotel airline toy phone grocery'],
-    T: ['Tech', 'techco chip social phone aitool gameco delivery proglang streaming payapp crypto broker videogame apple google card'],
-    W: ['World', 'euro dollar peso franc pound dinar crown currency g20 europe asia africa americas usstate capital centralbank airline'],
+    B: ['Brands', 'clothes sneaker makeup jewel gym furniture car vw lvmh pg retail hotel airline toy phone grocery soda candy cereal fastfood techco'],
+    T: ['Tech', 'techco chip social phone aitool gameco delivery proglang streaming payapp crypto broker videogame apple google card billionaire car'],
+    W: ['World', 'euro dollar peso franc pound dinar crown currency g20 europe asia africa americas usstate capital centralbank airline olympic hostcity'],
     P: ['Pop culture', 'movie richchar billionaire shark videogame streaming slang toy social banknote monopoly fraud car candy superhero disney'],
     S: ['Sports', 'nba nfl nhl mlb soccer gym sneaker olympic nbaplayer soccerplayer hockeyplayer athlete equipment videogame league hostcity'],
   };
   /* Prompts too alike to share a game. */
-  const CLASH = 'euro-europe incometax-usstate peso-americas franc-africa crown-europe dollar-americas dinar-asia dinar-africa g20-asia currency-g20 currency-euro currency-dollar currency-peso currency-pound currency-franc currency-crown currency-dinar vw-car usbank-canbank usbank-card card-payapp fastfood-pizza restaurant-pizza coke-soda pepsico-soda pepsico-chips nestle-candy clothes-sneaker clothes-retail lvmh-jewel pg-makeup metal-soft broker-exchange index-exchange insurer-instype tax-incometax loan-bond acct-finjob fund-investor investor-billionaire shark-billionaire sp500-techco sp500-tsx phone-apple apple-google gameco-videogame nba-nbaplayer olympic-hostcity hostcity-capital nhl-hockeyplayer soccer-soccerplayer hotel-delivery airline-delivery movie-richchar movie-slang disney-superhero disney-movie toy-monopoly crash-fraud fedchair-treasury fedchair-fedcity centralbank-fedcity candle-indicator loan-card account-fund'.split(' ').map(x => x.split('-'));
+  const CLASH = 'euro-europe incometax-usstate peso-americas franc-africa crown-europe dollar-americas dinar-asia dinar-africa g20-asia currency-g20 currency-euro currency-dollar currency-peso currency-pound currency-franc currency-crown currency-dinar vw-car usbank-canbank usbank-card card-payapp fastfood-pizza restaurant-pizza coke-soda pepsico-soda pepsico-chips nestle-candy clothes-sneaker clothes-retail lvmh-jewel pg-makeup metal-soft broker-exchange index-exchange insurer-instype tax-incometax loan-bond acct-finjob fund-investor investor-billionaire shark-billionaire sp500-techco sp500-tsx phone-apple apple-google gameco-videogame nba-nbaplayer olympic-hostcity hostcity-capital nhl-hockeyplayer soccer-soccerplayer hotel-delivery airline-delivery movie-richchar movie-slang disney-superhero disney-movie toy-monopoly crash-fraud fedchair-treasury fedchair-fedcity centralbank-fedcity candle-indicator loan-card account-fund ceo-billionaire ceo-investor ceo-shark abbrev-ratio abbrev-bizschool dow-sp500 dow-acquired acquired-techco acquired-social payway-payapp payway-card payway-crypto microsoft-apple microsoft-google microsoft-amazon amazon-google amazon-streaming amazon-apple microsoft-techco website-social website-google gadget-appliance gadget-phone gadget-apple appliance-phone appliance-techco appliance-furniture luxury-clothes luxury-lvmh luxury-jewel luxury-makeup cleaning-pg coffee-cafe dessert-icflavor dessert-candy icflavor-icecream dessert-icecream breakfast-cereal vegetable-fruit spice-sauce beer-soda beer-coffee cartoon-superhero cartoon-disney cartoon-villain cartoon-pokemon villain-superhero villain-richchar villain-disney singer-band actor-tvshow actor-movie tvshow-streaming tvshow-movie animal-dog island-landmark nature-landmark island-nature landmark-capital president-banknote president-treasury cancity-capital nflplayer-nfl baseballplayer-mlb tennis-athlete f1-athlete f1-car nflplayer-athlete baseballplayer-athlete exercise-gym exercise-equipment stadium-nba stadium-nhl position-equipment martial-olympic bizschool-account bizschool-tax invest-metal invest-account invest-bond invest-crypto sidehustle-finjob dept-finjob dept-acct trading-candle trading-order trading-indicator bill-loan bill-tax bill-instype bankfee-account bankfee-loan bankfee-usbank bankfee-canbank sandwich-breakfast seafood-sauce'.split(' ').map(x => x.split('-'));
+  for (const p of second) for (const k of p.lists) if (k in CATS) CATS[k][1] += ' ' + p.id;
   for (const p of P) {
     p.clash = CLASH.filter(c => c.includes(p.id)).map(c => c[0] === p.id ? c[1] : c[0]);
-    p.level = everyday.split(' ').includes(p.id) ? 1 : finance.split(' ').includes(p.id) ? 2 : 3;
-    p.people = ['nbaplayer', 'soccerplayer', 'hockeyplayer', 'athlete'].includes(p.id); // a last name is enough when only one person on the list has it
+    p.level = p.lists ? +p.lists[0] || 3 : everyday.split(' ').includes(p.id) ? 1 : finance.split(' ').includes(p.id) ? 2 : 3;
+    p.people = p.lists ? p.lists.endsWith('*') : ['nbaplayer', 'soccerplayer', 'hockeyplayer', 'athlete'].includes(p.id); // a last name is enough when only one person on the list has it
     p.cats = Object.keys(CATS).filter(k => CATS[k][1].split(' ').includes(p.id)).join('');
   }
   const more = typeof module !== 'undefined' ? require('./more.js') : root.TR_MORE;

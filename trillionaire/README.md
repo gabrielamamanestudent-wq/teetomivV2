@@ -35,12 +35,24 @@ Run `node tools/stamp.js`, then the tests. It keeps a cached page from loading f
 
 ## Past games
 
-Every daily game since December 31, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so there is no server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
+Every daily game since December 31, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so nothing is stored on a server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
 
 ## Before you edit
 
 - Adding, removing or reordering prompts changes which prompts fall on which day, and what a random game code loads. Adding answers to an existing prompt is safe.
 - Each game is 4 everyday prompts and 3 finance ones, set by the two lists at the end of `prompts.js`. A daily prompt rests at least a week before it can come back, and prompts that are too alike (`CLASH` in `prompts.js`) never share a daily game. Prompts on neither list only show up when someone picks a category.
 - Wrong guesses are free. Only running out of time costs money.
-- Rarity is hand-set. There is no server, so it isn't measured from players, and records live in each player's browser.
+- Rarity is hand-set. It isn't measured from players, and records live in each player's browser.
 - Lists such as Treasury Secretaries, Fed chairs and euro countries need a check when the real world changes.
+
+## Random games don't repeat
+
+A game code is a deck plus a game number. The letters before the last one shuffle every prompt into a deck, and the last letter picks one game of seven from it. A player finishes a deck before starting a new one, so prompts don't come back until the deck runs out: 13 games or more for a mix, at least 3 in a category.
+
+## The AI referee
+
+Answers on our lists count instantly. Anything else goes to `api/judge.js`, which asks Claude whether it's right and how rare it is, and the clock stops while it checks. If the AI names something already on our list, our own rating is used. Verdicts are cached for a month, so the same answer comes back fast the next time.
+
+It only runs on Vercel, and only once the project has an `ANTHROPIC_API_KEY` environment variable. Never put the key in this repo. Set a monthly spend limit on it. Without a key, or if the AI is slow, the game goes by its lists.
+
+`prompts2.js` holds the second batch of questions in a more compact format. The first lines of the file explain it. Run every test with `node --test`.

@@ -57,15 +57,20 @@ test('daily games are stable, and a prompt rests at least a week before it retur
   assert.ok(P.filter(p => p.level < 3).every(p => p.id in last));
   assert.equal(E.dayOf(new Date(2027, 0, 1, 23, 59)), 1);
 });
-test('no two prompts repeat between one category game and the next', () => {
-  for (const k of ['', ...Object.keys(CATS)]) for (let run = 0; run < 5; run++) {
-    let seen = [];
-    for (let i = 0; i < 6; i++) {
-      const g = E.random(P, E.newCode(P, seen, k)).map(p => p.id), again = g.filter(x => seen.slice(0, 7).includes(x)).length;
-      assert.ok(again <= 1, `${k} repeated ${again}`);
-      seen = [...new Set([...g, ...seen])];
+test('random games never repeat a prompt until the deck runs out', () => {
+  for (const [k, least] of [['', 13], ...Object.keys(CATS).map(k => [k, 3])]) for (let run = 0; run < 8; run++) {
+    const all = new Set(); let used = [], seen = [];
+    for (let i = 0; i < least; i++) {
+      const c = E.newCode(P, seen, k, used), g = E.random(P, c).map(p => p.id);
+      assert.ok(E.validCode(c, CATS)); g.forEach(x => { assert.ok(!all.has(x), `${k || 'mix'} game ${i + 1} repeated ${x}`); all.add(x); });
+      used.unshift(c); seen = [...g, ...seen];
     }
+    const next = E.random(P, E.newCode(P, seen, k, used)).map(p => p.id);
+    assert.ok(next.filter(x => seen.slice(0, 7).includes(x)).length <= 1, 'a new deck must not open with the game just played');
   }
+});
+test('no game holds two prompts that are too alike', () => {
+  for (let i = 0; i < 200; i++) { const g = E.random(P, E.newCode(P, [], i % 2 ? '' : Object.keys(CATS)[i % 8])); assert.ok(!g.some(p => g.some(q => p.clash.includes(q.id)))); }
 });
 test('clash list only names real prompts', () => { const ids = new Set(P.map(p => p.id)); for (const p of P) p.clash.forEach(c => assert.ok(ids.has(c), c)); });
 test('random codes replay the same game and avoid spoiling today', () => {

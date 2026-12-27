@@ -139,20 +139,45 @@
   const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   /* Five characters is a mixed game. Six is a category game, and the first letter says which. */
   const validCode = (s, cats = {}) => [...s].every(c => ABC.includes(c)) && (s.length === 5 || (s.length === 6 && s[0] in cats));
-  const random = (prompts, code) => {
-    const deal = list => shuffle(list, 'random-' + code);
-    if (code.length === 6) return pick(deal(prompts.filter(p => p.cats.includes(code[0]))), ROUNDS);
-    const mid = pick(deal(level(prompts, 2)), 3); return mix(pick(deal(level(prompts, 1)), 4, mid), mid);
-  };
-  /* Tries a batch of codes and keeps the one that repeats the fewest prompts from "avoid".
-     The front of that list, the game just played, counts the most. */
-  function newCode(prompts, avoid, cat = '', rand = Math.random) {
-    const no = new Map(); (avoid || []).forEach((p, i, a) => { const id = p.id || p; if (!no.has(id)) no.set(id, i < 7 ? 200 : i < 14 ? 10 : 1 + 3 * (a.length - i) / a.length); }); let best, low = Infinity;
-    for (let i = 0; i < 1500 && low; i++) {
-      const c = cat + Array.from({ length: 5 }, () => ABC[Math.floor(rand() * ABC.length)]).join('');
-      const n = random(prompts, c).reduce((s, p) => s + (no.get(p.id) || 0), 0);
-      if (n < low) { best = c; low = n; }
+  /* A code is a deck plus a game number. The deck is every prompt, shuffled by the letters before the last one, then dealt
+     into games of seven with nothing used twice. Playing a deck's games one after another can't repeat a prompt. */
+  const decks = new Map();
+  function deck(prompts, name) {
+    const key = name + prompts.length; if (decks.has(key)) return decks.get(key);
+    const cat = name.length === 5 ? name[0] : '', easyPool = cat ? prompts.filter(p => p.cats.includes(cat)) : level(prompts, 1), midPool = cat ? [] : level(prompts, 2);
+    const take = (list, n, game) => {
+      const out = []; for (const p of list) if (out.length < n && ![...game, ...out].some(q => p.clash.includes(q.id))) out.push(p);
+      return out.length === n ? out : null;
+    };
+    /* Prompts that are too alike can't share a game, so some shuffles run out early. Try a few and keep the one that makes the most games. */
+    const most = cat ? Math.floor(easyPool.length / ROUNDS) : Math.min(Math.floor(easyPool.length / 4), Math.floor(midPool.length / 3));
+    let games = [];
+    for (let t = 0; t < 25 && games.length < most; t++) {
+      const got = []; let one = shuffle(easyPool, `deck-${name}-${t}`), two = shuffle(midPool, `deck-${name}-${t}`);
+      for (;;) {
+        const mid = cat ? [] : take(two, 3, []), easy = mid && take(one, cat ? ROUNDS : 4, mid); if (!easy) break;
+        got.push(cat ? easy : mix(easy, mid)); one = one.filter(p => !easy.includes(p)); two = two.filter(p => !mid.includes(p));
+      }
+      if (got.length > games.length) games = got;
     }
+    if (decks.size > 400) decks.clear();
+    decks.set(key, games); return games;
+  }
+  const random = (prompts, code) => { const g = deck(prompts, code.slice(0, -1)); return g[ABC.indexOf(code[code.length - 1]) % g.length]; };
+  /* The next game to play. "used" is the player's own codes, newest first: the deck they're on gets finished before a new one starts.
+     "avoid" is the prompts they saw most recently, newest first, so other modes and the start of a new deck don't repeat either. */
+  function newCode(prompts, avoid, cat = '', used = [], rand = Math.random) {
+    const no = new Map(); (avoid || []).forEach((p, i, a) => { const id = p.id || p; if (!no.has(id)) no.set(id, i < 14 ? 200 : 1 + 9 * (a.length - i) / a.length); });
+    let best, low = Infinity;
+    const look = (name, skip) => deck(prompts, name).forEach((g, i) => {
+      if (i >= ABC.length || skip.includes(name + ABC[i])) return;
+      const n = g.reduce((s, p) => s + (no.get(p.id) || 0), 0); if (n < low) { best = name + ABC[i]; low = n; }
+    });
+    const last = used.find(c => (c.length === 6 ? c[0] : '') === cat);
+    if (last) look(last.slice(0, -1), used);
+    /* No deck yet, it's finished, or every game left in it has a prompt from today's game: find a new deck that starts fresh. */
+    const stay = low < 200;
+    for (let i = 0; !stay && i < 60 && low; i++) look(cat + Array.from({ length: 4 }, () => ABC[Math.floor(rand() * ABC.length)]).join(''), []);
     return best;
   }
   function money(n) {

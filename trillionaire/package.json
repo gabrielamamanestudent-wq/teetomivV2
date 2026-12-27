@@ -1,0 +1,6 @@
+{
+  "name": "trillionaire",
+  "private": true,
+  "description": "The game itself has no build step. This is only here for api/judge.js, which checks answers that aren't on the list.",
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

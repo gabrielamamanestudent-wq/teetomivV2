@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  await p.clock.install({time:new Date(2026,11,31,10,0,0)});
  await p.goto('http://localhost:8123/');await p.clock.runFor(500);await wide(p);await p.screenshot({path:S+'menu.png',fullPage:true});
  await p.click('#playDaily');await p.clock.runFor(300);
- await p.fill('#answer','qqqqqqq');await p.keyboard.press('Enter');assert.match(await p.textContent('#reject'),/isn't on our list/);
+ await p.fill('#answer','qqqqqqq');await p.keyboard.press('Enter');await p.waitForFunction(()=>/isn't on our list/.test(document.querySelector('#reject').textContent));
  await p.clock.runFor(1000);assert.match(await p.textContent('#secs'),/0:(23|24)/);await p.screenshot({path:S+'ask.png'});
  await ans(p,'u');assert.equal(await p.textContent('#net'),'$51.79');
  await p.keyboard.press('Enter');assert.equal(await p.isHidden('#order'),true,'held enter must not skip');
@@ -73,6 +73,18 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  await h.click('#playDaily');await h2.waitForTimeout(200);await h2.click('#playDaily');
  for(let i=0;i<7;i++){const t=i%2?h:h2,o=i%2?h2:h;await t.bringToFront();await ans(t,'b');await t.waitForTimeout(450);await o.waitForFunction(n=>document.querySelectorAll('#trades li').length===n,i+1);await t.click('#next');if(i<6)await o.waitForFunction(()=>!document.querySelector('#order').hidden)}
  const st=await h.evaluate(()=>JSON.parse(localStorage.getItem('tr2:stats')));assert.equal(st.played,1);assert.equal(st.streak,1);
+ // the AI referee: a yes scores, a no is free, a name on our list keeps our rating, and silence falls back to the list
+ const j=await mk({viewport:{width:390,height:844}});let calls=0,mode='yes';
+ await j.route('**/api/judge?*',async r=>{calls++;const q=new URL(r.request().url()).searchParams,x=P.find(z=>z.id===q.get('p'));if(mode==='hang')return;await new Promise(d=>setTimeout(d,700));await r.fulfill({json:mode==='yes'?{ok:true,name:'Zzyzx Special',tier:'s'}:mode==='listed'?{ok:true,name:x.t.b.split(';')[0].split('=')[0],tier:'u'}:{ok:false}})});
+ await j.goto('http://localhost:8123/#preview');await j.click('#playRandom');
+ const say=async t=>{await j.fill('#answer',t);await j.keyboard.press('Enter')},go=async()=>{await j.waitForTimeout(450);await j.click('#next')};
+ await say('zzyzx special');assert.match(await j.textContent('#reject'),/Checking/);await j.screenshot({path:S+'checking.png'});await j.waitForSelector('#result .big');assert.match(await j.textContent('#result'),/Zzyzx Special.*Small cap/);await go();
+ mode='no';await say('qqqq wrong');await j.waitForFunction(()=>/doesn't fit/.test(document.querySelector('#reject').textContent));assert.ok(+(await j.textContent('#secs')).slice(2)>=24,'the clock stops while it checks');
+ const n0=calls;await say('qqqq wrong');assert.match(await j.textContent('#reject'),/doesn't fit/);assert.equal(calls,n0,'same answer is only checked once');
+ mode='listed';await say('qqqq other');await j.waitForSelector('#result .big');assert.match(await j.textContent('#result'),/Blue chip/);await go();
+ await ans(j,'v');assert.equal(calls,n0+1,'listed answers never wait for the AI');await go();
+ mode='hang';await say('qqqq silent');await j.waitForFunction(()=>/isn't on our list/.test(document.querySelector('#reject').textContent),null,{timeout:6000});
+ await say('qqqq leaving');await j.click('#home');await j.click('#playRandom');assert.equal(await j.evaluate(()=>document.querySelector('#answer').readOnly),false);await ans(j,'m');await j.waitForSelector('#result .big');
  await Promise.all(phones);
  assert.deepEqual(errs,[]);console.log('ALL OK');await b.close();srv.close();
 })().catch(e=>{console.error(e);process.exit(1)});
