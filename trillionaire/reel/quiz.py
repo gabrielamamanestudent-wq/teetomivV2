@@ -1,9 +1,12 @@
 """Voices, music and timing for reel-09 (and reel-10, the after-launch ending).
-Same setup as voice.py.   python3 reel/quiz.py <folder with the two voice files>"""
+Same setup as voice.py.   python3 reel/quiz.py <folder with the two voice files> [cartoon|british]"""
 import json, os, sys, numpy as np, soundfile as sf
+from scipy.signal import resample_poly
 from kokoro_onnx import Kokoro
 D = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); K = Kokoro(f'{D}/kokoro-v1.0.int8.onnx', f'{D}/voices-v1.0.bin'); R = 24000
-V = {'host': ('af_heart', 1.12), 'gary': ('am_puck', 1.1)}
+# voice, speed, pitch (above 1 is squeakier, below 1 is deeper). Pick a set with a second argument: cartoon or british
+V = {'cartoon': {'host': ('am_fenrir', 1.2, 1.22), 'gary': ('am_onyx', 1.15, .84)},
+     'british': {'host': ('bm_george', 1.15, 1.0), 'gary': ('am_puck', 1.15, 1.3)}}[sys.argv[2] if len(sys.argv) > 2 else 'cartoon']
 # who, spoken, captions, screen, gap after (negative = they talk over each other)
 L = [('host', 'Quick! Name a billionaire.', 'Quick!|Name a billionaire', 'ask', .12),
  ('gary', 'Elon Musk!', 'ELON MUSK!', 'Elon Musk', -.05),
@@ -25,7 +28,7 @@ Z = ('gary', "I'm still saying Elon.", "I'm still saying Elon", 'end', .12)
 made = {}
 def say(w, s):
     if (w, s) not in made:
-        a, _ = K.create(s, voice=V[w][0], speed=V[w][1], lang='en-us'); a = np.array(a); b = np.where(np.abs(a) > .015)[0]; a = a[max(0, b[0] - 200):b[-1] + 900].copy(); a[-400:] *= np.linspace(1, 0, 400)
+        a, _ = K.create(s, voice=V[w][0], speed=V[w][1] / V[w][2], lang='en-gb' if V[w][0][0] == 'b' else 'en-us'); a = resample_poly(np.array(a), 100, round(100 * V[w][2])); b = np.where(np.abs(a) > .015)[0]; a = a[max(0, b[0] - 200):b[-1] + 900].copy(); a[-400:] *= np.linspace(1, 0, 400)
         made[w, s] = a / np.sqrt(np.mean(a ** 2)) * .16
     return made[w, s]
 T = lambda d: np.arange(int(d * R)) / R
