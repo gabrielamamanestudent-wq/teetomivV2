@@ -6,7 +6,7 @@
 
 **December 31, reel-02 caption:**
 
-Trillionaire is out 🐂 Name a country that uses the euro. Germany turns your $1 into $1.48. Latvia turns it into $51.80.
+Trillionaire is out 🐂 Name a country that uses the euro. Germany turns your $1 into $1.48. Latvia turns it into $51.79.
 
 7 prompts a day, free, no download. Link in bio. Send me your score.
 
