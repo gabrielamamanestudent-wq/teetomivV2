@@ -9,12 +9,26 @@ h1{margin:0 0 26px;font-weight:400;font-size:116px;line-height:.86}p{margin:0}
 .row{display:flex;justify-content:space-between;align-items:baseline}.big{font-size:96px}
 .net{background:#2a1830;color:#ffcf4d;box-shadow:none;font-size:104px;padding:4px 34px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.net span{font-size:54px;color:#fff3d6}
 .logo{text-align:center;font-size:238px;line-height:.8;margin:26px 0 74px;color:#ffcf4d;text-shadow:9px 0 #2a1830,-9px 0 #2a1830,0 9px #2a1830,0 -9px #2a1830,9px 9px #2a1830,-9px 9px #2a1830,9px -9px #2a1830,-9px -9px #2a1830,0 20px #1f8a55,9px 20px #1f8a55,-9px 20px #1f8a55,0 29px #2a1830,9px 29px #2a1830,-9px 29px #2a1830}
+.tag{display:inline-block;background:#2a1830;color:#ffcf4d;font-size:62px;padding:4px 24px 12px;margin-bottom:22px}.said{font-size:58px;margin:0 0 8px;color:#6d5366}
 .pay{font-size:70px;line-height:1.02}.pay+.pay{border-top:5px solid #e6d2a8}
 </style></head><body><canvas width="1080" height="1350"></canvas><div id="c"></div>
-<script src="../engine.js"></script><script src="../scene.js"></script><script>
+<script src="../engine.js"></script><script src="../prompts.js"></script><script src="../scene.js"></script><script>
 const net=p=>`<div class="card net"><span>Net worth</span>${TR.money(TR.worth(p))}</div>`,pay=p=>'×'+(TR.worth(p)>=10?TR.worth(p).toFixed(1):TR.worth(p).toFixed(2));
 const C={b:'#b3352f',m:'#a04c08',s:'#7d5c00',v:'#13703f',u:'#8430a8'};
-const SLIDES=[
+// Second slideshow, opened with #categories. Pay comes from the game's own answer lists.
+TR.learn(TR_PROMPTS);
+const box=(id,a)=>{const t=TR.match(TR_PROMPTS.find(p=>p.id===id),a).tier;return `<div class="box"><span>${a}</span><span style="color:${C[t]}">${pay(TR.TIERS[t].pts)}</span></div>`};
+const cat=(pts,name,id,first,rare)=>[pts,`<div class="card"><span class="tag">${name}</span><h1>${TR_PROMPTS.find(p=>p.id===id).q}</h1><p class="said">You said</p>${box(id,first)}<p class="said">Should've said</p>${box(id,rare)}</div>`];
+const CATEGORIES=()=>[
+ [0,`<div class="logo">TRILLIONAIRE</div><div class="card" style="text-align:center"><p class="big">Your first answer<br>is always the<br>worst one</p></div>`],
+ cat(60,'Food','cereal','Cheerios',"C-3PO's"),
+ cat(150,'Sports','nba','Lakers','Wizards'),
+ cat(250,'Brands','sneaker','Nike','Veja'),
+ cat(360,'Pop culture','disney','Frozen','Saludos Amigos'),
+ cat(480,'Tech','apple','iPhone','iPod Socks'),
+ cat(600,'Finance','instype','Car','Alien Abduction'),
+ [700,`<div class="card" style="text-align:center"><h1>Your turn. Name a cereal.</h1><p>Comment it and we'll tell<br>you what it pays.</p><p style="margin-top:20px;color:#13703f;font-size:82px">Out December 31</p></div>`]];
+const HOWTO=()=>[
  [0,`<div class="logo">TRILLIONAIRE</div><div class="card" style="text-align:center"><p class="big">How to turn $1<br>into $1 trillion</p></div>`],
  [0,`<div class="card"><h1>You get a prompt and 25 seconds</h1><div class="box"><span style="font-size:64px;white-space:nowrap">Name a country that uses the euro</span></div><div class="row"><p>Type one answer.</p><p class="big">0:25</p></div></div>`],
  [10,net(10)+`<div class="card"><h1>Obvious answers barely move</h1><div class="box"><span>Germany</span><span style="color:${C.b}">${pay(10)}</span></div><p>You just made 48 cents.</p></div>`],
@@ -23,6 +37,7 @@ const SLIDES=[
  [330,`<div class="card"><h1>What each one pays</h1>`+Object.entries(TR.TIERS).filter(([k])=>C[k]).map(([k,t])=>`<div class="row pay" style="color:${C[k]}"><span>${t.name}</span><span>${pay(t.pts)}</span></div>`).join('')+`</div>`],
  [520,`<div class="card"><h1>7 prompts a day</h1><p style="line-height:1.12">Everyone gets the same seven.<br>One try a day, plus random games.<br>Wrong guesses are free. Try again.</p></div>`],
  [700,`<div class="card" style="text-align:center"><p style="margin-bottom:14px">Your turn</p><h1>Name a Monopoly property</h1><p>Comment your answer and<br>we'll tell you what it pays.</p><p style="margin-top:20px;color:#13703f;font-size:82px">Out December 31</p></div>`]];
+const SLIDES=location.hash==='#categories'?CATEGORIES():HOWTO();
 function show(i){const [p,h,bear]=SLIDES[i];document.getElementById('c').innerHTML=h;TRScene.draw(document.querySelector('canvas').getContext('2d'),1080,1350,{pts:p,t:1.2,scale:6,x:.62,shop:-.02,hold:.04,fire:p>0&&!bear,bear:!!bear,marks:false});
  const e=document.getElementById('c').getBoundingClientRect(),o=[...document.querySelectorAll('#c *')].filter(n=>n.scrollWidth>n.clientWidth+1&&n.clientWidth).length;return [i+1,Math.round(e.bottom),o]}
 </script></body></html>
