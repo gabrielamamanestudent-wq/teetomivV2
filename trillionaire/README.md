@@ -36,7 +36,7 @@ Every daily game since December 31, 2026 can be replayed from the menu. Past gam
 ## Before you edit
 
 - Adding, removing or reordering prompts changes which prompts fall on which day, and what a random game code loads. Adding answers to an existing prompt is safe.
-- Each game is 4 everyday prompts and 3 finance ones, set by the two lists at the end of `prompts.js`. That gives 9 days of daily games before prompts come back in a new mix. Prompts on neither list only show up when someone picks a category.
+- Each game is 4 everyday prompts and 3 finance ones, set by the two lists at the end of `prompts.js`. A daily prompt rests at least a week before it can come back, and prompts that are too alike (`CLASH` in `prompts.js`) never share a daily game. Prompts on neither list only show up when someone picks a category.
 - Wrong guesses are free. Only running out of time costs money.
 - Rarity is hand-set. There is no server, so it isn't measured from players, and records live in each player's browser.
 - Lists such as Treasury Secretaries, Fed chairs and euro countries need a check when the real world changes.

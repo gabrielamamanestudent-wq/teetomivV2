@@ -44,6 +44,11 @@
         if (l && !soft.has(l)) soft.set(l, a);
       }
     }
+    if (p.people) {
+      const by = new Map();
+      for (const a of list) { const k = norm(a.name), s = k.slice(k.lastIndexOf(' ') + 1); by.set(s, by.has(s) ? null : a); }
+      for (const [s, a] of by) if (a && s.length > 2 && s !== 'jr' && !exact.has(s)) exact.set(s, a);
+    }
     /* Extra answers from public lists. Anything already in the hand-made list keeps its own tier. */
     const extra = new Map(), extraSoft = new Map();
     for (const raw of (p.more || '').split(';')) {
@@ -104,23 +109,48 @@
   const level = (prompts, n) => prompts.filter(p => p.level === n);
   /* Day 0 is launch day. The viewer's own calendar date decides which game is today's. */
   const dayOf = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - EPOCH;
-  const mod = (a, n) => (a % n + n) % n;
-  const cycle = prompts => Math.floor(Math.min(level(prompts, 1).length / 4, level(prompts, 2).length / 3));
+  /* Takes n prompts in order, passing over any that are too alike to one already in the game. */
+  function pick(list, n, game = []) {
+    const out = [], ok = p => !out.includes(p) && ![...game, ...out].some(q => p.clash.includes(q.id));
+    while (out.length < n) out.push(list.find(ok) || list.find(p => !out.includes(p)));
+    return out;
+  }
+  /* The daily calendar is worked out one day at a time from a fixed start, so everyone gets the same one.
+     A prompt rests for as many days as the bank allows before it can come back. */
+  const START = -60, calendars = new WeakMap();
+  const rest = (prompts, n) => Math.max(0, Math.floor((level(prompts, n).length - (n === 1 ? 10 : 6)) / (n === 1 ? 4 : 3)));
   function daily(prompts, day) {
-    const E = level(prompts, 1), M = level(prompts, 2), span = cycle(prompts), cyc = Math.floor(day / span), at = mod(day, span);
-    return mix(shuffle(E, 'daily-' + cyc).slice(at * 4, at * 4 + 4), shuffle(M, 'daily-' + cyc).slice(at * 3, at * 3 + 3));
+    day = Math.max(day, START);
+    let c = calendars.get(prompts); if (!c) calendars.set(prompts, c = { days: [], last: new Map() });
+    while (c.days.length <= day - START) {
+      const d = c.days.length, last = p => c.last.has(p) ? c.last.get(p) : -999;
+      const choose = (n, count, game) => {
+        const ready = shuffle(level(prompts, n), 'daily-' + d).filter(p => d - last(p) > rest(prompts, n));
+        ready.unshift(...ready.splice(ready.indexOf(ready.reduce((a, b) => last(b) < last(a) ? b : a)), 1)); // the longest-rested goes first
+        return pick(ready, count, game);
+      };
+      const mid = choose(2, 3, []), easy = shuffle(choose(1, 4, mid), 'order-' + d);
+      for (const p of [...mid, ...easy]) c.last.set(p, d);
+      c.days.push(mix(easy, mid));
+    }
+    return c.days[day - START];
   }
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   /* Five characters is a mixed game. Six is a category game, and the first letter says which. */
   const validCode = (s, cats = {}) => [...s].every(c => ABC.includes(c)) && (s.length === 5 || (s.length === 6 && s[0] in cats));
-  const random = (prompts, code) => code.length === 6 ? shuffle(prompts.filter(p => p.cats.includes(code[0])), 'random-' + code).slice(0, ROUNDS) : mix(shuffle(level(prompts, 1), 'random-' + code), shuffle(level(prompts, 2), 'random-' + code));
-  /* Tries a batch of codes and keeps the one that repeats the fewest prompts from "avoid". */
+  const random = (prompts, code) => {
+    const deal = list => shuffle(list, 'random-' + code);
+    if (code.length === 6) return pick(deal(prompts.filter(p => p.cats.includes(code[0]))), ROUNDS);
+    const mid = pick(deal(level(prompts, 2)), 3); return mix(pick(deal(level(prompts, 1)), 4, mid), mid);
+  };
+  /* Tries a batch of codes and keeps the one that repeats the fewest prompts from "avoid".
+     The front of that list, the game just played, counts the most. */
   function newCode(prompts, avoid, cat = '', rand = Math.random) {
-    const no = new Map((avoid || []).map((p, i) => [p.id || p, i])); let best, low = Infinity;
-    for (let i = 0; i < 200 && low; i++) {
+    const no = new Map(); (avoid || []).forEach((p, i, a) => { const id = p.id || p; if (!no.has(id)) no.set(id, i < 7 ? 200 : i < 14 ? 10 : 1 + 3 * (a.length - i) / a.length); }); let best, low = Infinity;
+    for (let i = 0; i < 1500 && low; i++) {
       const c = cat + Array.from({ length: 5 }, () => ABC[Math.floor(rand() * ABC.length)]).join('');
-      const n = random(prompts, c).filter(p => no.has(p.id)).length;
+      const n = random(prompts, c).reduce((s, p) => s + (no.get(p.id) || 0), 0);
       if (n < low) { best = c; low = n; }
     }
     return best;
@@ -132,6 +162,6 @@
     }
     return '$' + n.toFixed(2);
   }
-  const api = { EPOCH, ROUNDS, SECONDS, TIERS, add, worth, norm, loose, index, learn, match, dayOf, cycle, daily, random, newCode, cleanCode, validCode, money, rng };
+  const api = { EPOCH, ROUNDS, SECONDS, TIERS, add, worth, norm, loose, index, learn, match, dayOf, rest, daily, random, newCode, cleanCode, validCode, money, rng };
   if (typeof module !== 'undefined') module.exports = api; else root.TR = api;
 })(this);

@@ -62,11 +62,12 @@
   function menuNotes() {
     const shut = locked();
     for (const id of ['playDaily', 'playRandom', 'code', 'openPast']) $(id).disabled = shut;
-    $('codeForm').hidden = $('cats').hidden = shut;
+    $('codeForm').hidden = shut;
+    for (const b of $('cats').children) b.setAttribute('aria-pressed', b.value === cat);
     if (shut) {
       const d = -today() - 1;
       $('dailyNote').textContent = `Opens December 31. ${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${countdown()} to go.`;
-      $('randomNote').textContent = 'Random games open the same day.';
+      $('randomNote').textContent = cat ? `${CATS[cat][0]} games open the same day.` : 'Random games open the same day. Pick a category or play a mix.';
       $('pastNote').textContent = 'Every daily game is kept here, starting with December 31.';
       $('playDaily').textContent = $('playRandom').textContent = 'Opens December 31';
       return;
@@ -79,7 +80,6 @@
       : d ? `You're on prompt ${Math.min(d.rounds.length + 1, 7)} of 7, and the clock is still running.` : `${dateText(new Date())}. The same seven prompts for everyone, one try a day.`;
     $('playDaily').textContent = d && d.done ? "See today's results" : d ? "Resume today's game" : "Play today's game";
     const open = r && !r.done && (r.key.length === 6 ? r.key[0] : '') === cat, name = cat ? CATS[cat][0] : '';
-    for (const b of $('cats').children) b.setAttribute('aria-pressed', b.value === cat);
     $('randomNote').textContent = open ? `Game ${r.key} is still open on prompt ${Math.min(r.rounds.length + 1, 7)} of 7.` : name ? `Seven prompts from ${name}. Play as many as you like.` : 'Seven prompts pulled at random, or pick a category.';
     $('playRandom').textContent = open ? 'Resume random game' : name ? `Play ${name}` : 'Play a random game';
   }
@@ -107,11 +107,11 @@
   }
 
   /* Playing */
-  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); store.set('seen', [...new Set([...game.ids, ...seen()])].slice(0, 28)); play('bell'); enter(); }
+  function start(mode, key, prompts) { game = { mode, key, ids: prompts.map(p => p.id), rounds: [], deadline: null, done: false }; save(); store.set('seen', [...new Set([...game.ids, ...seen()])].slice(0, 84)); play('bell'); enter(); }
   function openDaily() { const g = load('daily'); if (g) { game = g; enter(); } else start('daily', today(), TR.daily(P, today())); }
   /* Remembers the last few games' prompts so new ones feel different. */
   const seen = () => { const s = store.get('seen'); return Array.isArray(s) ? s : []; };
-  function newRandom() { const d = load('daily'); start(...(c => ['random', c, TR.random(P, c)])(TR.newCode(P, [...(d && d.done ? [] : TR.daily(P, today())), ...seen()], cat))); }
+  function newRandom() { const d = load('daily'); start(...(c => ['random', c, TR.random(P, c)])(TR.newCode(P, [...seen().slice(0, 7), ...(d && d.done ? [] : TR.daily(P, today())), ...seen().slice(7)], cat))); }
   function enter() {
     $('menu').hidden = $('past').hidden = true; $('game').hidden = false; document.querySelector('footer').hidden = true; anim = null; scrollTo(0, 0);
     $('where').textContent = game.mode === 'daily' ? "Today's game" : game.mode === 'past' ? dateText(dayDate(game.key), 'UTC') : 'Game ' + game.key;
