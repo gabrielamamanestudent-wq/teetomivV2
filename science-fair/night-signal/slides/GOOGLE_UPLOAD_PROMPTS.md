@@ -2,7 +2,7 @@
 
 Files:
 - `Night_Signal_Presentation.pptx`: 22 slides (16 presented, appendices A–D, references). Each slide's speaker notes start with its cue card, then the full script.
-- `Night_Signal_Cue_Cards.docx`: 14 cue cards, 9 Q&A cards, and the full practice script.
+- `Night_Signal_Cue_Cards.docx`: 16 cue cards, 9 Q&A cards, and the full practice script.
 
 ChatGPT may not be able to edit Google Slides or create Google Docs directly. The prompts tell it to say so rather than claim it's done. The manual steps at the bottom take about two minutes and always work.
 
