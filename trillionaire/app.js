@@ -150,18 +150,18 @@
   }
   /* Answers that aren't on our lists go to the AI referee (api/judge.js) when the site has one. The clock stops while it thinks. */
   const late = { said: '', name: '', tier: 'x' }, verdicts = new Map();
-  let checking = null, held = 0, noJudge = false, slow = 0, lost = 0;
+  let checking = null, held = 0, noJudge = false, slow = 0, lost = 0, restUntil = 0;
   const verdict = said => verdicts.get(prompt().id + ' ' + TR.norm(said));
-  const canCheck = said => { const a = TR.norm(said); return a.length > 1 && a.length <= 40 && !verdict(said) && (!noJudge || lost < 3 && TRLookup.can(prompt())); };
+  const canCheck = said => { const a = TR.norm(said); return a.length > 1 && a.length <= 40 && !verdict(said) && (!noJudge || Date.now() > restUntil && TRLookup.can(prompt())); };
   /* The AI first. Where there isn't one, or it's stuck, look the answer up on Wikipedia. */
   async function judge(id, said) {
     const v = noJudge ? null : await askAI(id, said);
-    if (v || lost > 2 || !TRLookup.can(byId.get(id))) return v;
+    if (v || Date.now() < restUntil || !TRLookup.can(byId.get(id))) return v;
     const signal = AbortSignal.timeout(3000);
     try {
       const r = await TRLookup.lookup(byId.get(id), said, async u => { const r = await fetch(u, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.json(); });
       lost = 0; if (r) verdicts.set(id + ' ' + TR.norm(said), r); return r;
-    } catch { lost++; return null; }
+    } catch { if (++lost > 1) { restUntil = Date.now() + 60000; lost = 0; } return null; }
   }
   async function askAI(id, said) {
     const a = TR.norm(said);

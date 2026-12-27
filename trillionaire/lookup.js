@@ -178,10 +178,10 @@ sp500: s&p 500|companies in the s&p`.trim().split('\n').map(l => { const i = l.i
     if (!can(p)) return null;
     /* "Too busy" comes back looking like a normal reply. That's no verdict, not a no. */
     const load = async (u, byName) => { const d = await get(u); if (!d || d.error) throw new Error('busy'); return read(p, said, d, byName); };
-    const [a, b] = await Promise.allSettled([load(direct(said), true), load(url(p, said), false)]);
-    if (a.value || b.value) return a.value || b.value;
-    if (a.status === 'rejected' && b.status === 'rejected') throw a.reason;
-    return a.status === 'rejected' || b.status === 'rejected' ? null : { ok: false };
+    /* The exact name first. Most real answers stop there, which keeps requests down when a whole class shares one connection. */
+    let failed = null, r = null;
+    for (const [u, byName] of [[direct(said), true], [url(p, said), false]]) try { r = await load(u, byName); if (r) return r; } catch (e) { if (failed) throw e; failed = e; }
+    return failed ? null : { ok: false };
   }
   const api = { lookup, can, read, fits, url, direct, KIND };
   if (typeof module !== 'undefined') module.exports = api; else root.TRLookup = api;
