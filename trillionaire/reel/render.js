@@ -3,6 +3,7 @@
 // Add "play" for the fast food play-along: reel-03.mp4, or reel-04.mp4 with "launch".
 // Add "explain" for the talking news show: reel-05.mp4, or reel-06.mp4 with "launch". Its voices come from voice.py.
 // Add "collage" for the talking paintings: reel-07.mp4, or reel-08.mp4 with "launch". Its sound comes from collage.py.
+// Add "quiz" for the billionaire game show: reel-09.mp4, or reel-10.mp4 with "launch". Its voices come from quiz.py.
 const LAUNCH = process.argv.includes('launch'), PLAY = process.argv.includes('play'), EXPLAIN = process.argv.includes('explain');
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const FIRST = { page: 'reel.html', len: 15, out: ['reel-01.mp4', 'reel-02.mp4'], sound: `for w,a in((7,.7),(6,6.3)):
@@ -24,7 +25,8 @@ for i,f in enumerate((262,330,392,523,659)):
 bell(14.6,6,.13)` };
 const VOICES = new Function(fs.readFileSync(path.join(__dirname, 'voice.js'), 'utf8') + 'return VOICES')();
 const CUES = new Function(fs.readFileSync(path.join(__dirname, 'collage.js'), 'utf8') + 'return CUES')();
-const FPS = 30, REEL = process.argv.includes('collage') ? { page: 'reel-07.html', len: CUES.len, out: ['reel-07.mp4', 'reel-08.mp4'], wav: 'collage.wav' } : EXPLAIN ? { page: 'reel-05.html', len: VOICES[LAUNCH ? '06' : '05'].len, out: ['reel-05.mp4', 'reel-06.mp4'], wav: `voice-${LAUNCH ? '06' : '05'}.wav` } : PLAY ? PLAYALONG : FIRST, LEN = REEL.len, N = Math.round(FPS * LEN), WORK = 6, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
+const QUIZ = new Function(fs.readFileSync(path.join(__dirname, 'quiz.js'), 'utf8') + 'return QUIZ')();
+const FPS = 30, REEL = process.argv.includes('quiz') ? { page: 'reel-09.html', len: QUIZ[LAUNCH ? '10' : '09'].len, out: ['reel-09.mp4', 'reel-10.mp4'], wav: `quiz-${LAUNCH ? '10' : '09'}.wav` } : process.argv.includes('collage') ? { page: 'reel-07.html', len: CUES.len, out: ['reel-07.mp4', 'reel-08.mp4'], wav: 'collage.wav' } : EXPLAIN ? { page: 'reel-05.html', len: VOICES[LAUNCH ? '06' : '05'].len, out: ['reel-05.mp4', 'reel-06.mp4'], wav: `voice-${LAUNCH ? '06' : '05'}.wav` } : PLAY ? PLAYALONG : FIRST, LEN = REEL.len, N = Math.round(FPS * LEN), WORK = 6, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
 const sound = `
 import wave,struct,math,random,sys
 R=44100;L=${LEN};b=[0.0]*(R*L);random.seed(1)

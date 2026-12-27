@@ -2,7 +2,7 @@
 
 **Before December 31:** post reel-01 ("Out December 31"), then the slideshow a day later, then reel-03 (the fast food play-along) the day before launch. Captions are in `reel/CAPTION-03.md`.
 
-**Also before launch:** the category slideshow (`instagram/CAPTION-categories.md`) and reel-07, the talking paintings (`reel/CAPTION-07.md`). One post a day. Reel-05, the AI voice one, is retired.
+**Also before launch:** the category slideshow (`instagram/CAPTION-categories.md`) and reel-09, name a billionaire (`reel/CAPTION-09.md`). One post a day. Reel-05 and reel-07 are retired.
 
 **December 31, bio:** swap the last line for "New game every day 👇" and add the game link.
 
