@@ -2,6 +2,7 @@
 // Add "launch" for reel-02.mp4, the same reel with a "Play free" ending.
 // Add "play" for the fast food play-along: reel-03.mp4, or reel-04.mp4 with "launch".
 // Add "explain" for the talking news show: reel-05.mp4, or reel-06.mp4 with "launch". Its voices come from voice.py.
+// Add "collage" for the talking paintings: reel-07.mp4, or reel-08.mp4 with "launch". Its sound comes from collage.py.
 const LAUNCH = process.argv.includes('launch'), PLAY = process.argv.includes('play'), EXPLAIN = process.argv.includes('explain');
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const FIRST = { page: 'reel.html', len: 15, out: ['reel-01.mp4', 'reel-02.mp4'], sound: `for w,a in((7,.7),(6,6.3)):
@@ -22,7 +23,8 @@ for i,f in enumerate((262,330,392,523,659)):
     for j in range(i+1): tone(7+i*1.35+j*.08,f*(1+j*.25),.45,.17)
 bell(14.6,6,.13)` };
 const VOICES = new Function(fs.readFileSync(path.join(__dirname, 'voice.js'), 'utf8') + 'return VOICES')();
-const FPS = 30, REEL = EXPLAIN ? { page: 'reel-05.html', len: VOICES[LAUNCH ? '06' : '05'].len, out: ['reel-05.mp4', 'reel-06.mp4'], wav: `voice-${LAUNCH ? '06' : '05'}.wav` } : PLAY ? PLAYALONG : FIRST, LEN = REEL.len, N = Math.round(FPS * LEN), WORK = 6, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
+const CUES = new Function(fs.readFileSync(path.join(__dirname, 'collage.js'), 'utf8') + 'return CUES')();
+const FPS = 30, REEL = process.argv.includes('collage') ? { page: 'reel-07.html', len: CUES.len, out: ['reel-07.mp4', 'reel-08.mp4'], wav: 'collage.wav' } : EXPLAIN ? { page: 'reel-05.html', len: VOICES[LAUNCH ? '06' : '05'].len, out: ['reel-05.mp4', 'reel-06.mp4'], wav: `voice-${LAUNCH ? '06' : '05'}.wav` } : PLAY ? PLAYALONG : FIRST, LEN = REEL.len, N = Math.round(FPS * LEN), WORK = 6, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
 const sound = `
 import wave,struct,math,random,sys
 R=44100;L=${LEN};b=[0.0]*(R*L);random.seed(1)
@@ -41,11 +43,11 @@ m=max(map(abs,b));w=wave.open(sys.argv[1],'wb');w.setparams((1,2,R,0,'NONE',''))
   const browser = await chromium.launch();
   await Promise.all(Array.from({ length: WORK }, async (_, k) => {
     const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-    await p.goto('file://' + path.join(__dirname, REEL.page) + (LAUNCH ? '#launch' : '')); await p.evaluate(() => document.fonts.load('58px "Jersey 10"').then(() => document.fonts.ready));
+    await p.goto('file://' + path.join(__dirname, REEL.page) + (LAUNCH ? '#launch' : '')); await p.evaluate(() => Promise.all([document.fonts.load('58px "Jersey 10"').then(() => document.fonts.ready), typeof ready === 'undefined' ? 0 : ready]));
     for (let i = k; i < N; i += WORK) { await p.evaluate(t => frame(t), i / FPS); await p.screenshot({ path: `${tmp}/${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 }); }
   }));
   await browser.close();
   if (REEL.wav) fs.copyFileSync(path.join(__dirname, REEL.wav), `${tmp}/a.wav`); else execFileSync('python3', ['-c', sound, `${tmp}/a.wav`]);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', FPS, '-i', `${tmp}/%04d.jpg`, '-i', `${tmp}/a.wav`, '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', path.join(__dirname, REEL.out[+LAUNCH])]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', FPS, '-i', `${tmp}/%04d.jpg`, '-i', `${tmp}/a.wav`, '-c:v', 'libx264', '-crf', REEL.wav === 'collage.wav' ? '23' : '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', path.join(__dirname, REEL.out[+LAUNCH])]);
   fs.rmSync(tmp, { recursive: true });
 })();
