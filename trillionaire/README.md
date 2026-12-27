@@ -53,6 +53,12 @@ A game code is a deck plus a game number. The letters before the last one shuffl
 
 Answers on our lists count instantly. Anything else goes to `api/judge.js`, which asks Claude whether it's right and how rare it is, and the clock stops while it checks. If the AI names something already on our list, our own rating is used. Verdicts are cached for a month, so the same answer comes back fast the next time.
 
-It only runs on Vercel, and only once the project has an `ANTHROPIC_API_KEY` environment variable. Never put the key in this repo. Set a monthly spend limit on it. Without a key, or if the AI is slow, the game goes by its lists.
+The AI also gets what Wikipedia says about the answer. It only runs on Vercel, and only once the project has an `ANTHROPIC_API_KEY` environment variable. Never put the key in this repo. Set a monthly spend limit on it. Without a key, or if the AI is slow, the game uses the Wikipedia lookup below.
 
 `prompts2.js` holds the second batch of questions in a more compact format. The first lines of the file explain it. Run every test with `node --test`.
+
+## Spelling and the Wikipedia lookup
+
+The matcher in `engine.js` forgives typos, plurals, words that repeat the question, and words spelled the way they sound. `FIX` holds misspellings it can't work out alone.
+
+`lookup.js` searches Wikipedia for answers that aren't on the lists. It's free and needs no key, so it works on every copy of the site. A page counts when its description or categories match what the question asks for (`KIND`), and how many people read it sets the rarity. Closed lists such as US states don't use it. The player's browser sends the typed answer straight to Wikipedia.

@@ -104,3 +104,22 @@ test('index.html points at the current files (if not, run: node tools/stamp.js)'
   const html = require('fs').readFileSync(__dirname + '/index.html', 'utf8');
   assert.equal(require('./tools/stamp.js')(html), html); assert.ok((html.match(/\?v=/g) || []).length >= 7);
 });
+test('misspellings and sound-alikes still count', () => {
+  for (const [id, said, name] of [['animal', 'elefant', 'Elephant'], ['dog', 'shitzu', 'Shih Tzu'], ['dog', 'chiwawa', 'Chihuahua'], ['furniture', 'ikia', 'Ikea'], ['toy', 'leggo', 'Lego'], ['actor', 'arnold swarzeneger', 'Arnold Schwarzenegger'], ['f1', 'verstapen', 'Max Verstappen'], ['pasta', 'nyoki', 'Gnocchi'], ['dog', 'golden retriever dog', 'Golden Retriever'], ['fruit', 'strawberrys', 'Strawberry']]) assert.equal((hit(id, said) || '').toLowerCase(), name.toLowerCase(), said);
+  for (const [id, said] of [['euro', 'Sweden'], ['asia', 'Austria'], ['europe', 'Iran'], ['capital', 'Sydney'], ['pasta', 'pizza'], ['instrument', 'vacuum'], ['cancity', 'Boston'], ['president', 'Kamala Harris']]) assert.equal(hit(id, said), undefined, said);
+});
+test('a Wikipedia page only counts when it is the right kind of thing', () => {
+  const L = require('./lookup.js'), page = (title, description, views = 100) => ({ query: { pages: [{ title, description, index: 1, pageviews: { a: views * 20 } }] } });
+  assert.deepEqual(L.read(by('dog'), 'kai ken', page('Kai Ken', 'Dog breed')), { ok: true, name: 'Kai Ken', tier: 'u' });
+  assert.equal(L.read(by('dog'), 'kai kenn', page('Kai Ken', 'Dog breed', 9999)).tier, 's');
+  assert.equal(L.read(by('dog'), 'siamese', page('Siamese cat', 'Cat breed')), null);
+  assert.equal(L.read(by('dog'), 'boxer', page('Kai Ken', 'Dog breed')), null);
+  for (const id in L.KIND) { assert.ok(by(id), id); L.fits(id, 'x'); }
+});
+test('a busy or half-broken lookup is no verdict, never a no', async () => {
+  const L = require('./lookup.js'), busy = async () => ({ error: { code: 'cirrussearch-too-busy-error' } }), none = async () => ({ batchcomplete: true });
+  await assert.rejects(L.lookup(by('dog'), 'zzyzx', busy));
+  let n = 0; assert.equal(await L.lookup(by('dog'), 'zzyzx', () => n++ ? busy() : none()), null);
+  assert.deepEqual(await L.lookup(by('dog'), 'zzyzx', none), { ok: false });
+  assert.equal(await L.lookup(by('euro'), 'zzyzx', busy), null);
+});

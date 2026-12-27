@@ -1,7 +1,8 @@
 /* Second opinion on answers that aren't on the list.   GET /api/judge?p=<prompt id>&a=<answer>
    Runs on Vercel and needs ANTHROPIC_API_KEY in the project's environment variables. Without it the game just uses its own lists. */
 const Anthropic = require('@anthropic-ai/sdk'), { jsonSchemaOutputFormat } = require('@anthropic-ai/sdk/helpers/json-schema');
-const { PROMPTS } = require('../prompts.js'), { norm } = require('../engine.js');
+const { PROMPTS } = require('../prompts.js'), { norm, learn } = require('../engine.js'), { lookup } = require('../lookup.js');
+learn(PROMPTS);
 const byId = new Map(PROMPTS.map(p => [p.id, p])), PER_MINUTE = 40, hits = new Map();
 let client;
 
@@ -24,6 +25,15 @@ const FORMAT = jsonSchemaOutputFormat({
 });
 const samples = p => Object.entries(p.t).map(([k, list]) => `${k}: ${list.split(';').slice(0, 8).map(a => a.split('=')[0]).join(', ')}`).join('\n');
 
+/* What Wikipedia has on it, so the AI isn't working from memory alone. Gives up fast: the player is waiting. */
+async function facts(p, a) {
+  const signal = AbortSignal.timeout(1200);
+  try {
+    const r = await lookup(p, a, async u => { const r = await fetch(u, { signal, headers: { 'User-Agent': 'trivia-game/1.0' } }); if (!r.ok) throw new Error(r.status); return r.json(); });
+    return !r ? '' : r.ok ? `\n\nA Wikipedia search found a matching page: "${r.name}".` : '\n\nA quick Wikipedia search found no obvious match, which on its own does not make it wrong.';
+  } catch { return ''; }
+}
+
 /* Slows down anyone hammering it. Each server copy counts on its own, so the spend limit on the API key is the real cap. */
 function busy(ip) {
   const now = Date.now(); if (hits.size > 5000) hits.clear();
@@ -44,7 +54,7 @@ module.exports = async (req, res) => {
     client = client || new Anthropic({ timeout: 3500, maxRetries: 0 });
     const m = await client.messages.parse({
       model: 'claude-haiku-5-5', max_tokens: 1000, system: RULES, output_config: { effort: 'low', format: FORMAT },
-      messages: [{ role: 'user', content: `Prompt: ${p.q}\n\nSample answers at each level:\n${samples(p)}\n\nPlayer's answer: "${a}"` }],
+      messages: [{ role: 'user', content: `Prompt: ${p.q}\n\nSample answers at each level:\n${samples(p)}\n\nPlayer's answer: "${a}"${await facts(p, a)}` }],
     });
     const r = m.stop_reason === 'end_turn' && m.parsed_output;
     if (!r || typeof r.ok !== 'boolean') return send(502, { error: 'no verdict' });

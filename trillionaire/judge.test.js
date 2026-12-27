@@ -10,6 +10,8 @@ const call = (url, headers = {}, method = 'GET') => new Promise(ok => {
 test('judge', async t => {
   await new Promise(r => ai.listen(0, '127.0.0.1', r));
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${ai.address().port}`; process.env.NO_PROXY = process.env.no_proxy = '127.0.0.1';
+  /* Only the fake AI is reachable from here. */
+  const real = fetch; let wiki = null; globalThis.fetch = (u, o) => String(u).includes('wikipedia.org') ? wiki ? Promise.resolve(Response.json(wiki)) : Promise.reject(new Error('offline')) : real(u, o);
   const url = '/api/judge?p=pasta&a=trofie';
   delete process.env.ANTHROPIC_API_KEY;
   assert.equal((await call(url)).code, 503);
@@ -18,6 +20,10 @@ test('judge', async t => {
     reply = { body: verdict({ ok: true, name: 'Trofie', tier: 'v' }) };
     const r = await call(url); assert.deepEqual(r.body, { ok: true, name: 'Trofie', tier: 'v' }); assert.match(r.h['Cache-Control'], /s-maxage/);
     assert.match(asked[0].messages[0].content, /pasta[\s\S]*Sample answers[\s\S]*u: [\s\S]*"trofie"/i); assert.equal(asked[0].output_config.format.type, 'json_schema');
+  });
+  await t.test('what Wikipedia says is passed along', async () => {
+    wiki = { query: { pages: [{ title: 'Trofie', description: 'Type of pasta', index: 1 }] } }; await call(url); wiki = null;
+    assert.match(asked.at(-1).messages[0].content, /Wikipedia search found a matching page: "Trofie"/);
   });
   await t.test('a no is a no', async () => { reply = { body: verdict({ ok: false, name: '', tier: 'b' }) }; assert.deepEqual((await call(url)).body, { ok: false }); });
   await t.test('anything odd is never passed on or cached', async () => {

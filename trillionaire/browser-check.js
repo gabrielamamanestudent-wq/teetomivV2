@@ -6,7 +6,7 @@ const http=require('http'),fs=require('fs');
 const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.css':'text/css','.js':'text/javascript'}[path.extname(f)]});r.end(fs.readFileSync(f))}).listen(8123);
 (async()=>{
  const b=await chromium.launch(); const errs=[];
- const mk=async(o)=>{const c=await b.newContext(o);await c.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&!/favicon|404|ERR_|Failed to load/.test(m.text())&&errs.push(m.text()));return p};
+ const mk=async(o)=>{const c=await b.newContext(o);await c.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});await c.route('https://en.wikipedia.org/**',r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&!/favicon|404|ERR_|Failed to load/.test(m.text())&&errs.push(m.text()));return p};
  const wide=async p=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'sideways scroll');
  const ans=async(p,t)=>{const q=await p.textContent('#prompt');const x=P.find(z=>z.q===q);await p.fill('#answer',x.t[t].split(';')[0].split('=')[0]);await p.keyboard.press('Enter')};
  let p=await mk({viewport:{width:1280,height:800}});
@@ -85,6 +85,11 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  await ans(j,'v');assert.equal(calls,n0+1,'listed answers never wait for the AI');await go();
  mode='hang';await say('qqqq silent');await j.waitForFunction(()=>/isn't on our list/.test(document.querySelector('#reject').textContent),null,{timeout:6000});
  await say('qqqq leaving');await j.click('#home');await j.click('#playRandom');assert.equal(await j.evaluate(()=>document.querySelector('#answer').readOnly),false);await ans(j,'m');await j.waitForSelector('#result .big');
+ // no AI on this copy of the site: Wikipedia decides
+ const w=await mk({viewport:{width:390,height:844}});await w.route('https://en.wikipedia.org/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{query:{pages:[{title:'Zzyzx Hound',description:'Dog breed',index:1,pageviews:{a:2000,b:3000}}]}}}));
+ await w.goto('http://localhost:8123/#preview');
+ {const E=require(R+'engine.js');let c;do c=E.newCode(P,[],'P');while(E.random(P,c)[0].id!=='dog');await w.fill('#code',c);await w.click('text=Load')}
+ assert.match(await w.textContent('#prompt'),/dog breed/);await w.fill('#answer','zzyzx hound');await w.keyboard.press('Enter');await w.waitForSelector('#result .big');assert.match(await w.textContent('#result'),/Zzyzx Hound.*Deep value/);
  await Promise.all(phones);
  assert.deepEqual(errs,[]);console.log('ALL OK');await b.close();srv.close();
 })().catch(e=>{console.error(e);process.exit(1)});

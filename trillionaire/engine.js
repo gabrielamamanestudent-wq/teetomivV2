@@ -45,8 +45,9 @@
       }
     }
     if (p.people) {
+      /* A last name on its own means the best known person with it. */
       const by = new Map();
-      for (const a of list) { const k = norm(a.name), s = k.slice(k.lastIndexOf(' ') + 1); by.set(s, by.has(s) ? null : a); }
+      for (const a of list) { const k = norm(a.name), s = k.slice(k.lastIndexOf(' ') + 1); if (!by.has(s)) by.set(s, a); }
       for (const [s, a] of by) if (a && s.length > 2 && s !== 'jr' && !exact.has(s)) exact.set(s, a);
     }
     /* Extra answers from public lists. Anything already in the hand-made list keeps its own tier. */
@@ -72,15 +73,45 @@
     /* "Japanese yen" and "Polish zloty" count as the currency they end with. */
     return a || p.id !== 'currency' || words.length < 2 ? a : find(p, words[words.length - 1]);
   }
+  /* Common misspellings that turn into another real word, or sound right but look nothing like it. Only used when the right word is an answer. */
+  const FILLERS = new Set(['name', 'the', 'that', 'has', 'been', 'from', 'with', 'and', 'you', 'your', 'someone', 'something', 'now', 'past', 'present', 'for']);
+  const FIX = new Map('channel=chanel|muscles=mussels|muscle=mussels|linkin=lincoln|nyoki=gnocchi|noki=gnocchi|worchester=worcestershire|worchestershire=worcestershire|wooster=worcestershire|billy eyelash=billie eilish|billie eyelash=billie eilish|netflicks=netflix|skwats=squats|dodge coin=dogecoin|olivia rodriguez=olivia rodrigo|leclair=leclerc|saskatune=saskatoon|regan=reagan|dashund=dachshund|dashhound=dachshund|weiner dog=dachshund|chiwawa=chihuahua|parmashan=parmesan|expresso=espresso|barrack obama=barack obama|rino=rhino|hippopotomus=hippopotamus|porshe=porsche|sherbert=sherbet|bolonese=bolognese|kwason=croissant|crossaint=croissant|quesadia=quesadilla|jalopeno=jalapeno|loreal paris=loreal|addidas=adidas|sketchers=skechers|chick filet=chick fil a|chic fil a=chick fil a|in and out=in n out|tim hortens=tim hortons|dunkin donuts=dunkin'.split('|').map(x => x.split('=')));
+  /* How a word sounds, roughly, so "elefant" and "elephant" come out the same. */
+  const sound = k => k.replace(/\b(gn|kn|pn)/g, 'n').replace(/\bwr/g, 'r').replace(/\bps/g, 's').replace(/ /g, '').replace(/ph/g, 'f').replace(/chsh|sch|tch|sh|tz|ts/g, m => m === 'tch' ? 'x' : 's').replace(/cch|ck|q(u|)/g, 'k')
+    .replace(/ch/g, 'x').replace(/gh(?=t|$)/g, '').replace(/hu(?=a)/g, 'w').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/z/g, 's').replace(/y/g, 'i').replace(/(?!^)h/g, '').replace(/(.)\1+/g, '$1');
+  const bones = s => s[0] + s.slice(1).replace(/[aeiou]/g, '');
+  const soundCache = {};
+  const sounds = (p, names, tag) => soundCache[p.id + tag] = soundCache[p.id + tag] || [...names].map(([k, a]) => { const s = sound(k); return [s, bones(s), a]; });
+  function alike(list, k) {
+    const s = sound(k), b = bones(s); let best = null, bestD = 9, tie = false;
+    if (s.length < 3) return null;
+    for (const [t, c, a] of list) {
+      const len = Math.min(s.length, t.length); let max = s === t ? 0 : -1;
+      if (max < 0 && b === c) max = len >= 9 ? 3 : len >= 6 ? 2 : len >= 4 ? 1 : -1;      /* same consonants, wrong vowels */
+      if (max < 0) max = len >= 13 ? 3 : len >= 10 ? 2 : len >= 7 ? 1 : -1;               /* one or two sounds off in a long word */
+      if (max < 0 || s[0] !== t[0] && len < 7) continue;
+      const d = distance(s, t, max); if (d > max) continue;
+      if (d < bestD) { best = a; bestD = d; tie = false; } else if (d === bestD && a !== best) tie = true;
+    }
+    return tie ? null : best;
+  }
   function find(p, input) {
-    const { exact, soft, extra, extraSoft } = index(p), k = norm(input), l = loose(input);
+    const { exact, soft, extra, extraSoft } = index(p), k = norm(input);
     if (!k) return null;
-    if (exact.has(k)) return exact.get(k);
-    if (l && soft.has(l)) return soft.get(l);
-    if (extra.has(k)) return extra.get(k);
-    if (l && extraSoft.has(l)) return extraSoft.get(l);
-    if (known.has(k) || k.length < 5) return null;
-    return near(exact, k, 5) || near(extra, k, 7);
+    const have = k => { const l = loose(k); return exact.get(k) || l && soft.get(l) || extra.get(k) || l && extraSoft.get(l) || null; };
+    /* As typed, then a known misspelling, then one more or one fewer than the list has ("strawberrys", "mango"). */
+    const plain = k => have(k) || FIX.has(k) && have(FIX.get(k)) || (k.length > 3 && (have(k + 's') || k.endsWith('ies') && have(k.slice(0, -3) + 'y') || k.endsWith('es') && have(k.slice(0, -2)) || k.endsWith('s') && !k.endsWith('ss') && have(k.slice(0, -1)))) || null;
+    /* Drops "it's a", and words that only repeat the question: "golden retriever dog", "Toyota car". */
+    const asked = new Set(norm(p.q).split(' ').filter(w => w.length > 2 && !FILLERS.has(w)));
+    const trim = k.replace(/^(um+ |uh+ |i think |maybe |like |probably )+/, '').replace(/^(its |it is |is it )?((a|an|some|my) )?/, ''), words = trim.split(' '), bare = words.filter(w => !asked.has(w) && !asked.has(w.replace(/s$/, ''))).join(' ');
+    let hit = plain(k) || trim && plain(trim) || words.length > 1 && bare.length > 2 && plain(bare); if (hit) return hit;
+    if (known.has(k)) return null;
+    for (const w of new Set([k, trim])) {
+      if (w.length < 4 || known.has(w)) continue;
+      hit = w.length > 4 && (near(exact, w, 5) || near(extra, w, 7)) || alike(sounds(p, exact, ''), w) || w.length > 5 && alike(sounds(p, extra, '+'), w);
+      if (hit) return hit;
+    }
+    return null;
   }
   function near(names, k, shortest) {
     let best = null, bestD = 9, tie = false;
