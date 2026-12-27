@@ -19,6 +19,8 @@ Run the rule tests with `node --test engine.test.js`, and a full playthrough in 
 
 ## Launch
 
+The posting plan is in `instagram/LAUNCH.md`. Visit counting uses Vercel Analytics, which has to be turned on in the Vercel project.
+
 The game is locked until December 31, 2026, midnight in each player's time zone. Add `#preview` to the address to play early. The date is `EPOCH` in `engine.js`; the wording is in `app.js`.
 
 ## Categories

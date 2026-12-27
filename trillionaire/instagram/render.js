@@ -7,5 +7,7 @@ const { chromium } = require('playwright'), path = require('path'), at = f => pa
   await p.evaluate(() => document.fonts.load('62px "Jersey 10"'));
   const n = await p.evaluate(() => SLIDES.length);
   for (let i = 0; i < n; i++) { console.log(...await p.evaluate(i => show(i), i)); await p.screenshot({ path: at(`slide-${i + 1}.png`) }); }
+  await p.setViewportSize({ width: 1200, height: 630 }); await p.goto('file://' + at('share.html'));
+  await p.evaluate(() => document.fonts.load('60px "Jersey 10"')); await p.screenshot({ path: at('../share.png') });
   await b.close();
 })();

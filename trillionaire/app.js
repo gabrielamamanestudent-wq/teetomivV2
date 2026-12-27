@@ -255,6 +255,9 @@
     const b = el('button', label); b.type = 'button'; b.value = k; b.onclick = () => { cat = k; store.set('cat', k); menuNotes(); }; return b;
   }));
 
+  /* Vercel's cookie-free visit counter. Only on the live site, and it needs Analytics turned on in Vercel. */
+  if (site && location.protocol === 'https:' && location.href.startsWith(site)) { const v = el('script'); v.defer = true; v.src = '/_vercel/insights/script.js'; document.head.append(v); }
+
   /* Fixed furniture */
   const row = Object.entries(T).filter(([k]) => k !== 'x');
   $('prices').tBodies[0].append(...row.map(([k, t]) => { const tr = el('tr'); tr.append(el('td', t.name, k), el('td', t.pts), el('td', times(t.pts))); return tr; }));
