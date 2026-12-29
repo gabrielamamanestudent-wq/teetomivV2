@@ -62,3 +62,7 @@ The AI also gets what Wikipedia says about the answer. It only runs on Vercel, a
 The matcher in `engine.js` forgives typos, plurals, words that repeat the question, and words spelled the way they sound. `FIX` holds misspellings it can't work out alone.
 
 `lookup.js` searches Wikipedia for answers that aren't on the lists. It's free and needs no key, so it works on every copy of the site. A page counts when its description or categories match what the question asks for (`KIND`), and how many people read it sets the rarity. Closed lists such as US states don't use it. The player's browser sends the typed answer straight to Wikipedia.
+
+## Where the live site comes from
+
+Vercel publishes https://www.trillionaire.site from a separate repo, `trillionaire.game`. A change only goes live once it's pushed there too.
