@@ -30,7 +30,7 @@
   /* Best points for each day, whether it was played on the day or later. */
   const scores = () => { const s = store.get('scores'); return s && typeof s === 'object' ? s : {}; };
   const dayDate = day => new Date((TR.EPOCH + day) * 864e5);
-  const site = TR_CONFIG.siteUrl || (location.hostname.endsWith('.vercel.app') ? location.origin + '/' : '');
+  const site = TR_CONFIG.siteUrl || (/(\.vercel\.app|(^|\.)trilli?onaire\.site)$/.test(location.hostname) ? location.origin + '/' : '');
   const stats = () => Object.assign({ played: 0, streak: 0, last: null, best: 0, rPlayed: 0, rBest: 0 }, store.get('stats'));
 
   /* Sound: a 8-bit opening bell, plus short tones for hits and misses */
@@ -66,15 +66,15 @@
     for (const b of $('cats').children) b.setAttribute('aria-pressed', b.value === cat);
     if (shut) {
       const d = -today() - 1;
-      $('dailyNote').textContent = `Opens December 31. ${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${countdown()} to go.`;
+      $('dailyNote').textContent = `Opens December 29. ${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${countdown()} to go.`;
       $('randomNote').textContent = cat ? `${CATS[cat][0]} games open the same day.` : 'Random games open the same day. Pick a category or play a mix.';
-      $('pastNote').textContent = 'Every daily game is kept here, starting with December 31.';
-      $('playDaily').textContent = $('playRandom').textContent = 'Opens December 31';
+      $('pastNote').textContent = 'Every daily game is kept here, starting with December 29.';
+      $('playDaily').textContent = $('playRandom').textContent = 'Opens December 29';
       return;
     }
     const n = Math.max(0, today());
     $('openPast').disabled = !n;
-    $('pastNote').textContent = n ? `${n === 1 ? 'One day' : n + ' days'} to pick from, back to December 31.` : 'Every daily game is kept here. The first one shows up the day after launch.';
+    $('pastNote').textContent = n ? `${n === 1 ? 'One day' : n + ' days'} to pick from, back to December 29.` : 'Every daily game is kept here. The first one shows up the day after launch.';
     const d = load('daily'), r = load('random');
     $('dailyNote').textContent = d && d.done ? `You closed at ${TR.money(TR.worth(total(d)))}. Next game in ${countdown()}.`
       : d ? `You're on prompt ${Math.min(d.rounds.length + 1, 7)} of 7, and the clock is still running.` : `${dateText(new Date())}. The same seven prompts for everyone, one try a day.`;

@@ -1,6 +1,6 @@
 /* Game rules: matching, scoring, picking prompts. No DOM in here. */
 (function (root) {
-  const ROUNDS = 7, SECONDS = 25, EPOCH = Date.UTC(2026, 11, 31) / 864e5;
+  const ROUNDS = 7, SECONDS = 25, EPOCH = Date.UTC(2026, 11, 29) / 864e5;
   const TIERS = {
     b: { name: 'Blue chip', pts: 10, sq: '🟥' }, m: { name: 'Mid cap', pts: 30, sq: '🟧' },
     s: { name: 'Small cap', pts: 60, sq: '🟨' }, v: { name: 'Deep value', pts: 85, sq: '🟩' },
@@ -198,7 +198,7 @@
   /* The next game to play. "used" is the player's own codes, newest first: the deck they're on gets finished before a new one starts.
      "avoid" is the prompts they saw most recently, newest first, so other modes and the start of a new deck don't repeat either. */
   function newCode(prompts, avoid, cat = '', used = [], rand = Math.random) {
-    const no = new Map(); (avoid || []).forEach((p, i, a) => { const id = p.id || p; if (!no.has(id)) no.set(id, i < 14 ? 200 : 1 + 9 * (a.length - i) / a.length); });
+    const no = new Map(); (avoid || []).forEach((p, i, a) => { const id = p.id || p; if (!no.has(id)) no.set(id, i < 7 ? 400 : i < 14 ? 200 : 1 + 9 * (a.length - i) / a.length); });
     let best, low = Infinity;
     const look = (name, skip) => deck(prompts, name).forEach((g, i) => {
       if (i >= ABC.length || skip.includes(name + ABC[i])) return;

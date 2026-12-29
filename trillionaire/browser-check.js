@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  const wide=async p=>assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'sideways scroll');
  const ans=async(p,t)=>{const q=await p.textContent('#prompt');const x=P.find(z=>z.q===q);await p.fill('#answer',x.t[t].split(';')[0].split('=')[0]);await p.keyboard.press('Enter')};
  let p=await mk({viewport:{width:1280,height:800}});
- await p.clock.install({time:new Date(2026,11,31,10,0,0)});
+ await p.clock.install({time:new Date(2026,11,29,10,0,0)});
  await p.goto('http://localhost:8123/');await p.clock.runFor(500);await wide(p);await p.screenshot({path:S+'menu.png',fullPage:true});
  await p.click('#playDaily');await p.clock.runFor(300);
  await p.fill('#answer','qqqqqqq');await p.keyboard.press('Enter');await p.waitForFunction(()=>/isn't on our list/.test(document.querySelector('#reject').textContent));
@@ -30,16 +30,16 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
  await p.click('#result >> text=Back to menu');await p.clock.runFor(1100);console.log(await p.textContent('#dailyNote'),'|',await p.textContent('#stats'));
  await p.click('#playDaily');assert.match(await p.textContent('#result'),/355 of 700/);await p.click('#home');
  // next day
- await p.clock.setSystemTime(new Date(2027,0,1,0,0,5));await p.clock.runFor(1100);assert.equal(await p.textContent('#playDaily'),"Play today's game");
+ await p.clock.setSystemTime(new Date(2026,11,30,0,0,5));await p.clock.runFor(1100);assert.equal(await p.textContent('#playDaily'),"Play today's game");
  // past games: Dec 31 can be replayed on Jan 1 without touching the streak; the best score is kept
- assert.ok(await p.isEnabled('#openPast'));await p.click('#openPast');assert.equal(await p.locator('#days button').count(),1);assert.match(await p.textContent('#days'),/December 31, 2026.*\$1\.22M/);await p.screenshot({path:S+'past.png'});await wide(p);
+ assert.ok(await p.isEnabled('#openPast'));await p.click('#openPast');assert.equal(await p.locator('#days button').count(),1);assert.match(await p.textContent('#days'),/December 29, 2026.*\$1\.22M/);await p.screenshot({path:S+'past.png'});await wide(p);
  const before=await p.evaluate(()=>localStorage.getItem('tr2:stats'));await p.click('#days button');
  for(let i=0;i<7;i++){await p.clock.runFor(200);await ans(p,'v');await p.clock.runFor(1200);if(i==2){await p.click('#home');await p.click('#openPast');assert.match(await p.textContent('#days'),/Resume/);await p.click('#days button')}await p.click('#next')}
  await p.clock.runFor(200);assert.match(await p.textContent('#result'),/595 of 700/);await p.click('text=Pick another day');assert.match(await p.textContent('#days'),/\$15\.8B/);
  assert.equal(await p.evaluate(()=>localStorage.getItem('tr2:stats')),before);await p.click('#pastBack');
  await p.click('#shareStats');await p.waitForTimeout(100);assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/My Trillionaire record\nDaily games: 1\nDay streak: 1\nBest net worth: \$1\.22M/);
  // a month later every day is listed, newest first
- const o=await mk({viewport:{width:390,height:844}});await o.clock.install({time:new Date(2027,1,1,12)});await o.goto('http://localhost:8123/');await o.click('#openPast');assert.equal(await o.locator('#days button').count(),32);assert.match(await o.locator('#days button').first().textContent(),/January 31/);assert.match(await o.locator('#days button').last().textContent(),/December 31, 2026/);await wide(o);await o.screenshot({path:S+'past-phone.png'});
+ const o=await mk({viewport:{width:390,height:844}});await o.clock.install({time:new Date(2027,0,30,12)});await o.goto('http://localhost:8123/');await o.click('#openPast');assert.equal(await o.locator('#days button').count(),32);assert.match(await o.locator('#days button').first().textContent(),/January 29/);assert.match(await o.locator('#days button').last().textContent(),/December 29, 2026/);await wide(o);await o.screenshot({path:S+'past-phone.png'});
  // random + code sharing
  await p.click('#playRandom');await p.clock.runFor(200);const code=(await p.textContent('#where')).split(' ').pop(),q1=await p.textContent('#prompt');
  await p.click('#home');await p.fill('#code','zz');await p.click('text=Load');assert.match(await p.textContent('#codeMsg'),/doesn't look right/);
@@ -52,7 +52,7 @@ const srv=http.createServer((q,r)=>{const f=R+(q.url.split('?')[0].slice(1)||'in
   for(let i=0;i<3;i++){await ans(m,'smv'[i]);await m.waitForTimeout(1100);await m.click('#next');await m.waitForTimeout(150)}
   await wide(m);await m.screenshot({path:S+n+'-game.png'});
  });
- const l=await mk({viewport:{width:390,height:844}});await l.clock.install({time:new Date(2026,11,30,23,59,50)});await l.goto('http://localhost:8123/');await l.clock.runFor(1100);assert.ok(await l.isDisabled('#openPast')&&await l.isDisabled('#playDaily')&&await l.isDisabled('#playRandom'));assert.ok(await l.isVisible('#cats'));await l.click('#cats button[value=S]');assert.match(await l.textContent('#randomNote'),/Sports games open/);await l.screenshot({path:S+'locked.png',fullPage:true});await l.click('#cats button[value=""]');console.log(await l.textContent('#dailyNote'));await l.clock.runFor(12000);assert.ok(await l.isEnabled('#playDaily'));await l.click('#playDaily');assert.ok(await l.isVisible('#prompt'));
+ const l=await mk({viewport:{width:390,height:844}});await l.clock.install({time:new Date(2026,11,28,23,59,50)});await l.goto('http://localhost:8123/');await l.clock.runFor(1100);assert.ok(await l.isDisabled('#openPast')&&await l.isDisabled('#playDaily')&&await l.isDisabled('#playRandom'));assert.ok(await l.isVisible('#cats'));await l.click('#cats button[value=S]');assert.match(await l.textContent('#randomNote'),/Sports games open/);await l.screenshot({path:S+'locked.png',fullPage:true});await l.click('#cats button[value=""]');console.log(await l.textContent('#dailyNote'));await l.clock.runFor(12000);assert.ok(await l.isEnabled('#playDaily'));await l.click('#playDaily');assert.ok(await l.isVisible('#prompt'));
  // storage blocked
  const x=await mk({viewport:{width:900,height:700}});await x.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('no')}}));await x.goto('http://localhost:8123/#preview');await x.click('#playDaily');await ans(x,'u');await x.waitForTimeout(500);await x.click('#home');assert.match(await x.textContent('#playDaily'),/Resume/);
  // pick a category: prompts, code and the friend's copy all match it, and an answer from the public lists counts

@@ -55,7 +55,7 @@ test('daily games are stable, and a prompt rests at least a week before it retur
   }
   assert.deepEqual(E.daily(P.slice(), 3), E.daily(P, 3)); // same answer when worked out from scratch
   assert.ok(P.filter(p => p.level < 3).every(p => p.id in last));
-  assert.equal(E.dayOf(new Date(2027, 0, 1, 23, 59)), 1);
+  assert.equal(E.dayOf(new Date(2026, 11, 30, 23, 59)), 1);
 });
 test('random games never repeat a prompt until the deck runs out', () => {
   for (const [k, least] of [['', 13], ...Object.keys(CATS).map(k => [k, 3])]) for (let run = 0; run < 8; run++) {

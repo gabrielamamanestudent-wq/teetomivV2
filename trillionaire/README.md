@@ -21,7 +21,7 @@ Run the rule tests with `node --test engine.test.js`, and a full playthrough in 
 
 The posting plan is in `instagram/LAUNCH.md`. Visit counting uses Vercel Analytics, which has to be turned on in the Vercel project.
 
-The game is locked until December 31, 2026, midnight in each player's time zone. Add `#preview` to the address to play early. The date is `EPOCH` in `engine.js`; the wording is in `app.js`.
+The game is locked until December 29, 2026, midnight in each player's time zone. Add `#preview` to the address to play early. The date is `EPOCH` in `engine.js`; the wording is in `app.js`.
 
 ## Categories
 
@@ -35,7 +35,7 @@ Run `node tools/stamp.js`, then the tests. It keeps a cached page from loading f
 
 ## Past games
 
-Every daily game since December 31, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so nothing is stored on a server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
+Every daily game since December 29, 2026 can be replayed from the menu. Past games are worked out from the prompt bank, so nothing is stored on a server. That also means adding, removing or reordering prompts, or moving one between lists, changes what past days contain.
 
 ## Before you edit
 
